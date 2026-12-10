@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An independent Teachers College course planning project.">
+  <title>TC CourseCompass</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-content">
+      <span class="wordmark">TC CourseCompass</span>
+      <nav class="switcher" aria-label="Main navigation">
+        <button type="button" data-page="explore" aria-pressed="true">Explore</button>
+        <button type="button" data-page="plan" aria-pressed="false">Plan</button>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <section id="explore" aria-labelledby="catalog-title">
+      <div class="section-heading">
+        <h1 id="catalog-title">Explore courses</h1>
+        <label class="term-control">Semester
+          <select id="term"><option value="">Sample listings</option></select>
+        </label>
+      </div>
+      <p class="notice">This independent student project uses sample listings. Verify course information through official TC Course Search.</p>
+      <label class="search-label" for="search">Search courses</label>
+      <input id="search" type="search" placeholder="Title, code, instructor, or keyword">
+      <nav class="switcher explore-views" aria-label="Explore views">
+        <button type="button" data-view="all" aria-pressed="true">All Courses</button>
+        <button type="button" data-view="bookmarked" aria-pressed="false">Bookmarked</button>
+        <button type="button" data-view="for-you" aria-pressed="false">For You</button>
+      </nav>
+      <p id="recommendations" hidden>Course recommendations will be available in a later phase.</p>
+      <div id="catalog" class="catalog-layout">
+        <form id="filters" class="filters" aria-labelledby="filters-title">
+          <h2 id="filters-title">Filters</h2>
+          <label>Subject <select name="subject"><option value="">Any subject</option></select></label>
+          <label>Instructor <select name="instructor"><option value="">Any instructor</option></select></label>
+          <label>Credits <select name="credits"><option value="">Any credits</option></select></label>
+          <label>Day <select name="day"><option value="">Any day</option></select></label>
+          <label>Starts at or after <input name="start" type="time"></label>
+          <label>Ends at or before <input name="end" type="time"></label>
+          <label>Modality <select name="modality"><option value="">Any modality</option></select></label>
+          <button id="clear-filters" type="button">Clear Filters</button>
+        </form>
+        <div>
+          <p id="catalog-status" role="status">Loading sample listings…</p>
+          <p id="bookmark-status" class="visually-hidden" role="status"></p>
+          <p id="add-course-status" role="status" hidden></p>
+          <ul id="course-list" class="course-list"></ul>
+          <noscript>Enable JavaScript to load the sample course listings.</noscript>
+        </div>
+      </div>
+    </section>
+    <section id="plan" aria-labelledby="plan-title" hidden>
+      <h1 id="plan-title">Plan your schedule</h1>
+      <div class="plan-layout">
+        <aside aria-labelledby="plan-bookmark-title">
+          <h2 id="plan-bookmark-title">Bookmarked courses</h2>
+          <p id="plan-status"></p>
+          <ul id="plan-bookmarks" class="plan-bookmarks"></ul>
+        </aside>
+        <section aria-labelledby="schedule-title">
+          <div id="schedule-tabs" class="switcher" role="group" aria-label="Schedules"></div>
+          <div class="section-heading">
+            <h2 id="schedule-title" tabindex="-1">Schedule A</h2>
+            <p id="schedule-credits" aria-live="polite">0 credits</p>
+          </div>
+          <div class="schedule-actions">
+            <button id="rename-schedule" type="button">Rename</button>
+            <button id="duplicate-schedule" type="button">Duplicate</button>
+            <button id="delete-schedule" type="button">Delete schedule</button>
+            <button id="add-commitment" type="button">Add commitment</button>
+          </div>
+          <p id="schedule-status" role="status">Select bookmarked courses to build your schedule.</p>
+          <div id="schedule-conflicts" class="schedule-conflicts" role="status" hidden></div>
+          <div class="calendar-scroll" role="region" aria-label="Weekly calendar" tabindex="0">
+            <div id="weekly-calendar" class="calendar"></div>
+          </div>
+          <section id="unscheduled" aria-labelledby="unscheduled-title" hidden>
+            <h3 id="unscheduled-title">Unscheduled Courses</h3>
+            <ul id="unscheduled-list" class="course-list"></ul>
+          </section>
+        </section>
+      </div>
+    </section>
+  </main>
+  <dialog id="course-dialog" aria-labelledby="course-title">
+    <form method="dialog" class="dialog-actions"><button autofocus>Close</button></form>
+    <h2 id="course-title"></h2>
+    <dl id="course-facts"></dl>
+    <h3>Description</h3>
+    <p id="course-description"></p>
+    <button id="remove-course" type="button" hidden>Remove from schedule</button>
+  </dialog>
+  <dialog id="schedule-dialog" aria-labelledby="schedule-dialog-title">
+    <h2 id="schedule-dialog-title"></h2>
+    <form id="schedule-form" class="planner-form">
+      <label>Schedule name <input name="scheduleName" required maxlength="50" autofocus></label>
+      <div class="schedule-actions">
+        <button type="submit">Save schedule</button>
+        <button type="button" data-close="schedule-dialog">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="delete-schedule-dialog" aria-labelledby="delete-schedule-title">
+    <h2 id="delete-schedule-title">Delete schedule?</h2>
+    <p id="delete-schedule-message"></p>
+    <form method="dialog" class="schedule-actions">
+      <button value="cancel" autofocus>Cancel</button>
+      <button value="delete">Delete schedule</button>
+    </form>
+  </dialog>
+  <dialog id="add-course-dialog" aria-labelledby="add-course-title">
+    <h2 id="add-course-title">Add to schedule</h2>
+    <p id="add-course-name"></p>
+    <form id="add-course-form" class="planner-form">
+      <label>Schedule <select name="scheduleId"></select></label>
+      <label id="choose-credits">Credits <select name="credits"></select></label>
+      <p id="add-course-error" role="status" hidden></p>
+      <div class="schedule-actions">
+        <button type="submit">Add course</button>
+        <button type="button" data-close="add-course-dialog">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="commitment-dialog" aria-labelledby="commitment-title">
+    <h2 id="commitment-title"></h2>
+    <form id="commitment-form" class="planner-form">
+      <label>Title <input name="commitmentTitle" required maxlength="80" autofocus></label>
+      <label>Day <select name="day"></select></label>
+      <label>Start time <input name="start" type="time" required></label>
+      <label>End time <input name="end" type="time" required></label>
+      <div class="schedule-actions">
+        <button type="submit">Save commitment</button>
+        <button type="button" data-close="commitment-dialog">Cancel</button>
+        <button id="delete-commitment" type="button" hidden>Delete commitment</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

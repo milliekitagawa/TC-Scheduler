@@ -1,0 +1,181 @@
+[
+  {
+    "id": "sample:13422",
+    "term": null,
+    "crn": "13422",
+    "code": "MSTU 4001",
+    "subject": "MSTU",
+    "section": "001",
+    "title": "Technology and school change",
+    "instructor": "E Meier",
+    "credits": {
+      "min": 3,
+      "max": 3
+    },
+    "enrollmentCount": 10,
+    "modality": "Online",
+    "dates": {
+      "label": "January 19 – May 10",
+      "start": null,
+      "end": null
+    },
+    "meetings": [
+      {
+        "days": [
+          "Thursday"
+        ],
+        "start": "17:10",
+        "end": "18:50"
+      }
+    ],
+    "location": "ONLINE ONLINE",
+    "additionalFeeUSD": null,
+    "restrictions": [],
+    "instructorApprovalRequired": null,
+    "specialDates": null,
+    "description": "This course explores how technology is currently used in our schools and how technology can be used more effectively as a catalyst for larger school reform efforts. Participants will examine some of the institutional forces shaping the integration of technology into our schools and some of the institutional change theories that influence these forces to address the question: What can technology contribute to school improvement and how can we facilitate those changes?"
+  },
+  {
+    "id": "sample:13342",
+    "term": null,
+    "crn": "13342",
+    "code": "MSTU 4016",
+    "subject": "MSTU",
+    "section": "002",
+    "title": "The history of communication",
+    "instructor": "A Abdelbagi",
+    "credits": {
+      "min": 3,
+      "max": 3
+    },
+    "enrollmentCount": 18,
+    "modality": null,
+    "dates": {
+      "label": "January 19 – May 10",
+      "start": null,
+      "end": null
+    },
+    "meetings": [
+      {
+        "days": [
+          "Monday"
+        ],
+        "start": "13:00",
+        "end": "14:40"
+      }
+    ],
+    "location": "TBA",
+    "additionalFeeUSD": 45,
+    "restrictions": [],
+    "instructorApprovalRequired": null,
+    "specialDates": null,
+    "description": "This course explores how humans have communicated across time—from oral storytelling and scrolls to TikTok and AI—tracing the social and cultural impact of key media technologies. By examining the historical roots of today’s media landscape, students gain a deeper understanding of how communication shapes, and is shaped by, society. The course culminates in a media archaeology project, where students investigate a historical communication technology or practice using primary sources, with topics tailored to their own interests."
+  },
+  {
+    "id": "sample:12552",
+    "term": null,
+    "crn": "12552",
+    "code": "MSTU 4083",
+    "subject": "MSTU",
+    "section": "001",
+    "title": "Instructional Design of Educational Technology",
+    "instructor": "A Fleurimond",
+    "credits": {
+      "min": 3,
+      "max": 3
+    },
+    "enrollmentCount": 18,
+    "modality": "Online",
+    "dates": {
+      "label": "January 19 – May 10",
+      "start": null,
+      "end": null
+    },
+    "meetings": [
+      {
+        "days": [
+          "Wednesday"
+        ],
+        "start": "17:10",
+        "end": "18:50"
+      }
+    ],
+    "location": "ONLINE ONLINE",
+    "additionalFeeUSD": null,
+    "restrictions": [
+      "Restricted to Master students only."
+    ],
+    "instructorApprovalRequired": null,
+    "specialDates": null,
+    "description": "This course explores the design of learning experiences through both traditional instructional design and human-centered design approaches. Emphasizing theory-informed and inquiry-driven practice, the course introduces students to a range of models, methods, and perspectives drawn from the learning sciences. Through case studies, critique, and applied project work, students engage in the full design cycle—from defining learning problems to prototyping and refining solutions. Key themes include design reasoning, conceptual clarity, ethical considerations, and responsiveness to diverse learning contexts."
+  },
+  {
+    "id": "sample:13402",
+    "term": null,
+    "crn": "13402",
+    "code": "MSTU 4700",
+    "subject": "MSTU",
+    "section": "001",
+    "title": "Student Teaching Practicum in Educational Technology",
+    "instructor": "E Meier",
+    "credits": {
+      "min": 3,
+      "max": 3
+    },
+    "enrollmentCount": 0,
+    "modality": null,
+    "dates": {
+      "label": "Full Academic Year",
+      "start": null,
+      "end": null
+    },
+    "meetings": [
+      {
+        "days": [
+          "Thursday"
+        ],
+        "start": "17:10",
+        "end": "18:50"
+      }
+    ],
+    "location": "TBA",
+    "additionalFeeUSD": 45,
+    "restrictions": [
+      "Restricted to students in TETS and TETT majors."
+    ],
+    "instructorApprovalRequired": true,
+    "specialDates": true,
+    "description": "The Technology Specialists student practicum supports the school practicum experiences through readings and weekly classes focused on key issues: addressing diversity, classroom project design, technology integration, and professional development. The Practicum provides an opportunity to reflect on classroom experiences, to design technology-integrated projects, and to match the unique skills of each candidate with the unique demands of each placement."
+  },
+  {
+    "id": "sample:12271",
+    "term": null,
+    "crn": "12271",
+    "code": "MSTU 4901",
+    "subject": "MSTU",
+    "section": "001",
+    "title": "Research and Independent Study",
+    "instructor": "STAFF",
+    "credits": {
+      "min": 1,
+      "max": 6
+    },
+    "enrollmentCount": 0,
+    "modality": null,
+    "dates": {
+      "label": "TBA",
+      "start": null,
+      "end": null
+    },
+    "meetings": [],
+    "location": "TBA",
+    "additionalFeeUSD": null,
+    "restrictions": [
+      "For master’s students only.",
+      "Students in their first term of study are generally not accepted."
+    ],
+    "instructorApprovalRequired": true,
+    "specialDates": null,
+    "description": "Permission required. For master’s students only. Students propose a program of independent research or project development to a faculty member. Students in their first term of study are generally not accepted. Conference hours are arranged."
+  }
+]
