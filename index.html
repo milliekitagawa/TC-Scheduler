@@ -15,6 +15,7 @@
       <nav class="switcher" aria-label="Main navigation">
         <button type="button" data-page="explore" aria-pressed="true">Explore</button>
         <button type="button" data-page="plan" aria-pressed="false">Plan</button>
+        <button type="button" data-page="for-you" aria-pressed="false">For You</button>
       </nav>
     </div>
   </header>
@@ -22,22 +23,25 @@
     <section id="explore" aria-labelledby="catalog-title">
       <div class="section-heading">
         <h1 id="catalog-title">Explore courses</h1>
+        <label class="term-control">My program
+          <select id="program"><option value="example">Example program (demo)</option><option value="">No program selected</option></select>
+        </label>
         <label class="term-control">Semester
           <select id="term"><option value="">Sample listings</option></select>
         </label>
       </div>
       <p class="notice">This independent student project uses sample listings. Verify course information through official TC Course Search.</p>
+      <p class="requirement-notice">Requirement labels and categories are fictional examples for this preview, not official program guidance.</p>
       <label class="search-label" for="search">Search courses</label>
       <input id="search" type="search" placeholder="Title, code, instructor, or keyword">
       <nav class="switcher explore-views" aria-label="Explore views">
         <button type="button" data-view="all" aria-pressed="true">All Courses</button>
         <button type="button" data-view="bookmarked" aria-pressed="false">Bookmarked</button>
-        <button type="button" data-view="for-you" aria-pressed="false">For You</button>
       </nav>
-      <p id="recommendations" hidden>Course recommendations will be available in a later phase.</p>
       <div id="catalog" class="catalog-layout">
         <form id="filters" class="filters" aria-labelledby="filters-title">
           <h2 id="filters-title">Filters</h2>
+          <label>Requirement <select name="requirement" id="requirement-filter"><option value="">Any requirement</option><option value="core">Core requirement</option><option value="elective">Elective</option><option value="unknown">Unconfirmed</option></select></label>
           <label>Subject <select name="subject"><option value="">Any subject</option></select></label>
           <label>Instructor <select name="instructor"><option value="">Any instructor</option></select></label>
           <label>Credits <select name="credits"><option value="">Any credits</option></select></label>
@@ -54,6 +58,29 @@
           <ul id="course-list" class="course-list"></ul>
           <noscript>Enable JavaScript to load the sample course listings.</noscript>
         </div>
+      </div>
+    </section>
+    <section id="for-you" aria-labelledby="personal-title" hidden>
+      <h1 id="personal-title">Find courses for you</h1>
+      <p class="notice">Tell us what interests you and discover courses to explore.</p>
+      <p class="notice">Recommendations use a local AI model and sample listings. Your interests stay on this computer. Preferences help order results; verify details through official TC Course Search.</p>
+      <div class="recommendation-layout">
+        <form id="interest-form" class="interest-form">
+          <h2>Your interests</h2>
+          <label for="interests">What would you like to learn about?</label>
+          <textarea id="interests" rows="6" required placeholder="For example: educational technology, design, and learning"></textarea>
+          <p>Include topics, skills, or career goals.</p>
+          <label for="preferred-day">Preferred day <span class="optional">(optional)</span></label>
+          <select id="preferred-day"><option value="">Any day</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select>
+          <label for="preferred-format">Preferred format <span class="optional">(optional)</span></label>
+          <select id="preferred-format"><option value="">Any format</option><option value="Online">Online</option><option value="In person">In person</option></select>
+          <button type="submit" class="recommend-button">Find recommendations</button>
+        </form>
+        <section aria-labelledby="results-title">
+          <h2 id="results-title">Recommended courses</h2>
+          <p id="recommendation-status" role="status">Enter your interests to see matching courses.</p>
+          <ul id="recommendation-list" class="course-list"></ul>
+        </section>
       </div>
     </section>
     <section id="plan" aria-labelledby="plan-title" hidden>
