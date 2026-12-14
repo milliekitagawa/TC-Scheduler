@@ -3,6 +3,10 @@ const status = document.querySelector('#catalog-status');
 const search = document.querySelector('#search');
 const filters = document.querySelector('#filters');
 const term = document.querySelector('#term');
+const program = document.querySelector('#program');
+const exampleRequirements = { 'S27:13422': 'core', 'S27:13342': 'elective' };
+const requirementNames = { core: 'Core requirement', elective: 'Elective', unknown: 'Requirement unconfirmed' };
+function requirementFor(course) { return exampleRequirements[course.id] || 'unknown'; }
 const dialog = document.querySelector('#course-dialog');
 const planBookmarks = document.querySelector('#plan-bookmarks');
 const bookmarkStatus = document.querySelector('#bookmark-status');
@@ -256,7 +260,31 @@ function renderCourseCard(course, fromSchedule = false) {
     details.textContent = `Selected: ${formatCredits({ min: credits, max: credits })}`;
   }
 
-  content.append(code, heading, details, meetings);
+  if (!fromSchedule && state.activePage === 'explore' && program.value === 'example') {
+    const codeRow = document.createElement('div');
+    codeRow.className = 'course-code-row';
+    const badge = document.createElement('span');
+    badge.className = 'requirement-badge';
+    badge.textContent = requirementNames[requirementFor(course)];
+    codeRow.append(code, badge);
+    content.append(codeRow, heading, details, meetings);
+    if (requirementFor(course) !== 'unknown') {
+      const detailsButton = document.createElement('button');
+      detailsButton.type = 'button';
+      detailsButton.className = 'requirement-details';
+      detailsButton.textContent = 'See requirement details';
+      detailsButton.setAttribute('aria-label', `See requirement details for ${course.title}`);
+      detailsButton.addEventListener('click', () => {
+        showCourseDetails(course);
+        const message = document.createElement('p');
+        message.className = 'requirement-notice';
+        message.textContent = `${requirementNames[requirementFor(course)]}. This is fictional preview data; verify requirements with your program.`;
+        document.querySelector('#course-facts').before(message);
+        dialog.addEventListener('close', () => message.remove(), { once: true });
+      });
+      content.append(detailsButton);
+    }
+  } else content.append(code, heading, details, meetings);
   item.append(content);
   if (!fromSchedule) {
     const button = document.createElement('button');
@@ -303,6 +331,7 @@ function renderResults() {
   const courses = state.courses.filter(course => {
     return (state.exploreView !== 'bookmarked' || isBookmarked(course))
       && (!term.value || course.term === term.value)
+      && (!selected.requirement || (program.value === 'example' && requirementFor(course) === selected.requirement))
       && matchesSearch(course, query)
       && matchesFilters(course, selected);
   });
@@ -378,6 +407,7 @@ function updateSchedule(course, included, schedule = activeSchedule(), credits =
 function addCourse(course, schedule, credits) {
   if (!isBookmarked(course)) toggleBookmark(course);
   updateSchedule(course, true, schedule, credits);
+  if (state.activePage === 'for-you') renderRecommendations();
   if (state.activePage === 'explore') {
     const card = [...courseList.children].find(item => item.dataset.courseId === course.id);
     const restoreFocus = card?.contains(document.activeElement);
@@ -563,6 +593,7 @@ for (const button of document.querySelectorAll('[data-page]')) {
     setActiveButton('[data-page]', button);
     document.querySelector('#explore').hidden = state.activePage !== 'explore';
     document.querySelector('#plan').hidden = state.activePage !== 'plan';
+    document.querySelector('#for-you').hidden = state.activePage !== 'for-you';
     if (state.activePage === 'plan') renderPlanBookmarks();
     else renderResults();
   });
@@ -572,16 +603,80 @@ for (const button of document.querySelectorAll('[data-view]')) {
   button.addEventListener('click', () => {
     state.exploreView = button.dataset.view;
     setActiveButton('[data-view]', button);
-    const forYou = state.exploreView === 'for-you';
-    document.querySelector('#recommendations').hidden = !forYou;
-    document.querySelector('#catalog').hidden = forYou;
-    search.disabled = term.disabled = forYou;
     renderResults();
   });
 }
 
+
+const interestForm = document.querySelector('#interest-form');
+const interestInput = document.querySelector('#interests');
+const recommendationList = document.querySelector('#recommendation-list');
+const recommendationStatus = document.querySelector('#recommendation-status');
+let submittedPreferences = null;
+let aiRecommendations = [];
+let keywordMode = false;
+function renderRecommendations() {
+  if (!submittedPreferences || !state.loaded) return;
+  const { day, format } = submittedPreferences;
+  const matches = aiRecommendations.map(result => {
+    const course = state.courses.find(item => item.id === result.id);
+    if (!course) return null;
+    const hasDay = day && course.meetings.some(meeting => meeting.days.includes(day));
+    const hasFormat = format && (course.modality || '').toLowerCase() === format.toLowerCase();
+    return { course, reason: result.reason, relevance: result.relevance, hasDay, hasFormat,
+      score: result.relevance * 2 + (hasDay ? 1 : 0) + (hasFormat ? 1 : 0) };
+  }).filter(Boolean).sort((a, b) => b.score - a.score || b.relevance - a.relevance);
+  recommendationList.replaceChildren(...matches.map(({ course, reason, hasDay, hasFormat }) => {
+    const card = renderCourseCard(course);
+    const explanation = document.createElement('p');
+    explanation.className = 'match-reason';
+    const reasons = [`${keywordMode ? 'Keyword match' : 'AI suggestion'}: ${reason}`];
+    if (day) reasons.push(hasDay ? `Meets your ${day} preference.` : (course.meetings.some(meeting => meeting.days.length) ? `Not listed on ${day}.` : course.scheduleType === 'asynchronous' ? 'Asynchronous with no fixed day.' : 'Meeting day is unavailable.'));
+    if (format) reasons.push(hasFormat ? `Matches your ${format.toLowerCase()} preference.` : (course.modality ? `Listed format: ${course.modality}.` : 'Format is not specified.'));
+    if (course.restrictions.length || course.instructorApprovalRequired) reasons.push('Restrictions or instructor approval may apply; open the course details.');
+    explanation.textContent = reasons.join(' ');
+    card.firstElementChild.append(explanation);
+    return card;
+  }));
+  recommendationStatus.textContent = matches.length ? `${matches.length} suggested course ${matches.length === 1 ? 'section' : 'sections'}. ${keywordMode ? 'Local AI unavailable. Showing keyword matches.' : 'Ranked with local AI and your preferences.'}`
+    : 'No matches found. Try different keywords from the Spring 2027 catalog.';
+}
+interestForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const interests = interestInput.value.trim();
+  if (!interests || !state.loaded) return;
+  const button = interestForm.querySelector('[type="submit"]');
+  button.disabled = true;
+  recommendationList.replaceChildren();
+  recommendationStatus.textContent = 'Searching the Spring 2027 catalog. This may take a moment…';
+  try {
+    const response = await fetch('/api/recommend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ interests }) });
+    const data = await response.json();
+    if (!response.ok || !Array.isArray(data.recommendations)) throw new Error(data.error || 'Unable to get recommendations.');
+    keywordMode = data.mode === "keyword";
+    const seen = new Set();
+    aiRecommendations = data.recommendations.filter(item => {
+      if (!item || typeof item.id !== 'string' || typeof item.reason !== 'string' || !Number.isFinite(item.relevance) || item.relevance < 3 || item.relevance > 5 || seen.has(item.id)) return false;
+      seen.add(item.id);
+      return true;
+    });
+    submittedPreferences = { day: document.querySelector('#preferred-day').value, format: document.querySelector('#preferred-format').value };
+    renderRecommendations();
+  } catch (error) {
+    recommendationStatus.textContent = error.message || 'The local AI is unavailable. Please try again.';
+  } finally {
+    button.disabled = false;
+  }
+});
+
 search.addEventListener('input', renderResults);
 term.addEventListener('change', renderResults);
+program.addEventListener('change', () => {
+  const requirementFilter = document.querySelector('#requirement-filter');
+  requirementFilter.disabled = !program.value;
+  if (!program.value) requirementFilter.value = '';
+  renderResults();
+});
 filters.addEventListener('input', renderResults);
 filters.addEventListener('submit', event => event.preventDefault());
 document.querySelector('#clear-filters').addEventListener('click', () => {
