@@ -73,7 +73,51 @@ function formatTime(time) {
   return `${hour % 12 || 12}:${minutes} ${period}`;
 }
 
-function formatMeetings(meetings) {
+const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const dateLabel = date => shortDate.format(new Date(date));
+
+// Expand only the listed weekdays. UTC keeps dates stable across time zones and DST.
+function meetingDates(meeting, day) {
+  if (!meeting.dateRanges?.length) return null;
+  const dates = new Set();
+  for (const range of meeting.dateRanges) {
+    if (!range.start || !range.end) return null;
+    const cursor = new Date(range.start);
+    const offset = (daysOfWeek.indexOf(day) + 8 - cursor.getUTCDay()) % 7;
+    cursor.setUTCDate(cursor.getUTCDate() + offset);
+    while (cursor <= Date.parse(range.end)) {
+      dates.add(cursor.toISOString().slice(0, 10));
+      cursor.setUTCDate(cursor.getUTCDate() + 7);
+    }
+  }
+  return [...dates].sort();
+}
+
+function meetingCount(n) {
+  return n === 1 ? '1 meeting only' : n + ' meetings only';
+}
+
+function specialSchedule(course) {
+  const entries = [];
+  for (const meeting of course.meetings) {
+    const time = meeting.start && meeting.end
+      ? formatTime(meeting.start) + '–' + formatTime(meeting.end) : 'Time TBA';
+    for (const day of meeting.days) {
+      for (const date of meetingDates(meeting, day) || []) {
+        entries.push({ date, text: day + ', ' + dateLabel(date) + ' · ' + time });
+      }
+    }
+  }
+  return entries.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function formatMeetings(course) {
+  const { meetings } = course;
+  if (course.scheduleType === 'asynchronous') return 'Asynchronous · No fixed meeting time';
+  if (course.specialDates) {
+    const count = specialSchedule(course).length;
+    if (count) return meetingCount(count) + ' · Select dates';
+  }
   const times = meetings
     .filter(({ days, start, end }) => days.length && start && end)
     .map(({ days, start, end }) => `${days.join(', ')} · ${formatTime(start)}–${formatTime(end)}`);
@@ -143,13 +187,14 @@ function showCourseDetails(course, fromSchedule = false) {
     ['Credits', formatCredits(course.credits)],
     ['Enrollment count', course.enrollmentCount],
     ['Course dates', course.dates.label],
-    ['Meeting days and times', formatMeetings(course.meetings)],
+    ['Meeting days and times', formatMeetings(course)],
     ['Location', course.location],
     ['Modality', course.modality],
     ['Additional fee', course.additionalFeeUSD == null ? null : `$${course.additionalFeeUSD}`],
     ['Restrictions', course.restrictions.join(' ')],
     ['Instructor approval', course.instructorApprovalRequired === true ? 'Required' : null],
-    ['Special dates', course.specialDates === true ? 'Listed. Verify dates through TC Course Search.' : null],
+    ['Meeting dates', course.specialDates
+      ? specialSchedule(course).map(entry => entry.text).join('\n') || course.meetingText : null],
   ];
 
   if (fromSchedule && course.credits.min !== course.credits.max) {
@@ -205,7 +250,7 @@ function renderCourseCard(course, fromSchedule = false) {
   heading.append(title);
   details.textContent = [course.instructor, formatCredits(course.credits), course.modality]
     .filter(Boolean).join(' · ');
-  meetings.textContent = formatMeetings(course.meetings);
+  meetings.textContent = formatMeetings(course);
   if (fromSchedule) {
     const credits = activeSchedule().courses[course.id];
     details.textContent = `Selected: ${formatCredits({ min: credits, max: credits })}`;
@@ -305,7 +350,7 @@ function createPlannerChecklistItem(course) {
     }
   });
   title.textContent = `${course.code} · ${course.title}`;
-  details.textContent = `${formatCredits(course.credits)} · ${formatMeetings(course.meetings)}`;
+  details.textContent = `${formatCredits(course.credits)} · ${formatMeetings(course)}`;
   summary.append(title, details);
   label.append(checkbox, summary);
   item.append(label);
@@ -353,10 +398,43 @@ function minutesAfterMidnight(time) {
 }
 
 function getCalendarEvents(courses) {
-  return courses.flatMap(course => course.meetings.flatMap(({ days, start, end }) => {
-    if (!start || !end || start >= end) return [];
-    return days.map(day => ({ course, day, start, end, label: course.code }));
-  }));
+  return courses.flatMap(course => {
+    const slots = new Map();
+    for (const meeting of course.meetings) {
+      const { days, start, end } = meeting;
+      if (!start || !end || start >= end) continue;
+      for (const day of days) {
+        const dates = meetingDates(meeting, day);
+        if (dates?.length === 0) continue;
+        const key = [day, start, end].join('/');
+        const prior = slots.get(key);
+        if (prior && dates && prior.dates) prior.dates = [...new Set([...prior.dates, ...dates])].sort();
+        else slots.set(key, { course, day, start, end, dates, label: course.code });
+      }
+    }
+    return [...slots.values()];
+  });
+}
+
+function asyncRow(courses) {
+  const row = document.createElement('div');
+  row.className = 'async-row';
+  const heading = document.createElement('strong');
+  heading.textContent = 'Asynchronous';
+  const hint = document.createElement('span');
+  hint.textContent = 'No fixed meeting time';
+  row.append(heading, hint);
+  for (const course of courses) {
+    const chip = document.createElement('button');
+    chip.className = 'async-chip';
+    chip.style.setProperty('--course-hue', Number(course.crn) * 47 % 360);
+    chip.textContent = course.code + ' · ' + activeSchedule().courses[course.id] + ' cr';
+    chip.title = course.title + ' · Section ' + course.section;
+    chip.setAttribute('aria-label', chip.textContent + ', ' + chip.title + ', asynchronous');
+    chip.onclick = () => showCourseDetails(course, true);
+    row.append(chip);
+  }
+  return row;
 }
 
 function createCalendarBlock(event, startHour, hourCount, lane, laneCount) {
@@ -379,7 +457,15 @@ function createCalendarBlock(event, startHour, hourCount, lane, laneCount) {
   time.textContent = `${formatTime(start)}–${formatTime(end)}`;
   const conflictLabel = event.conflict ? ', scheduling overlap' : '';
   button.setAttribute('aria-label', `${label} ${title.textContent}, ${day}, ${time.textContent}${conflictLabel}`);
-  if (course) button.append(title);
+  if (course?.specialDates) {
+    button.classList.add('special-block');
+    const badge = document.createElement('small');
+    badge.textContent = event.dates ? meetingCount(event.dates.length) : 'Select dates';
+    const dates = event.dates?.map(dateLabel).join(', ') || '';
+    button.title = button.getAttribute('aria-label') + ', ' + badge.textContent + ' · ' + dates;
+    button.setAttribute('aria-label', button.title);
+    button.append(badge);
+  } else if (course) button.append(title);
   button.append(time);
   if (event.conflict) {
     button.classList.add('conflict-block');
@@ -394,7 +480,7 @@ function createCalendarBlock(event, startHour, hourCount, lane, laneCount) {
   return button;
 }
 
-function renderWeeklyCalendar(events) {
+function renderWeeklyCalendar(events, asynchronous) {
   const calendar = document.querySelector('#weekly-calendar');
   const days = daysOfWeek.filter((day, index) => index < 5 || events.some(event => event.day === day));
   const startHour = Math.floor(Math.min(480, ...events.map(event => minutesAfterMidnight(event.start))) / 60);
@@ -440,6 +526,7 @@ function renderWeeklyCalendar(events) {
     grid.append(column);
   }
   calendar.replaceChildren(headings, grid);
+  if (asynchronous.length) calendar.prepend(asyncRow(asynchronous));
 }
 
 function renderSchedule() {
@@ -448,7 +535,8 @@ function renderSchedule() {
   const credits = courses.reduce((total, course) => total + schedule.courses[course.id], 0);
   const events = getCalendarEvents(courses);
   const scheduledIds = new Set(events.map(event => event.course.id));
-  const unscheduled = courses.filter(course => !scheduledIds.has(course.id));
+  const asynchronous = courses.filter(course => course.scheduleType === 'asynchronous');
+  const unscheduled = courses.filter(course => course.scheduleType !== 'asynchronous' && !scheduledIds.has(course.id));
   for (const commitment of schedule.commitments) {
     events.push({ ...commitment, commitment, label: commitment.title });
   }
@@ -460,7 +548,7 @@ function renderSchedule() {
   document.querySelector('#unscheduled').hidden = unscheduled.length === 0;
   document.querySelector('#unscheduled-list').replaceChildren(...unscheduled.map(course => renderCourseCard(course, true)));
   renderConflicts(events, unscheduled);
-  renderWeeklyCalendar(events);
+  renderWeeklyCalendar(events, asynchronous);
 }
 
 function setActiveButton(selector, active) {
@@ -521,17 +609,13 @@ function detectScheduleConflicts(events) {
       if (first.day !== second.day || first.start >= second.end || second.start >= first.end) continue;
       if (first.course && first.course.id === second.course?.id) continue;
 
-      const firstDates = first.course?.dates;
-      const secondDates = second.course?.dates;
-      const specialDates = first.course?.specialDates || second.course?.specialDates;
-      const datesAreDisjoint = (firstDates?.end && secondDates?.start && firstDates.end < secondDates.start)
-        || (secondDates?.end && firstDates?.start && secondDates.end < firstDates.start);
-      if (datesAreDisjoint && !specialDates) continue;
-
-      // Personal commitments recur weekly. Only courses need date bounds.
-      const potential = [first, second].some(({ course }) =>
-        course && (course.specialDates || !course.dates.start || !course.dates.end));
-      conflicts.push({ first, second, potential, specialDates });
+      // Personal commitments recur every week. Unknown course dates remain tentative.
+      const potential = [first, second].some(event => event.course && !event.dates);
+      const shared = first.dates && second.dates
+        ? first.dates.filter(date => second.dates.includes(date)) : first.dates || second.dates;
+      if (shared?.length === 0) continue;
+      const selected = first.course?.specialDates || second.course?.specialDates;
+      conflicts.push({ first, second, potential, dates: selected && !potential ? shared : null });
     }
   }
   return conflicts;
@@ -540,14 +624,13 @@ function detectScheduleConflicts(events) {
 function renderConflicts(events, unscheduled) {
   const panel = document.querySelector('#schedule-conflicts');
   const list = document.createElement('ul');
-  for (const { first, second, potential, specialDates } of detectScheduleConflicts(events)) {
+  for (const { first, second, potential, dates } of detectScheduleConflicts(events)) {
     first.conflict = second.conflict = true;
     const message = document.createElement('li');
     const label = potential ? 'Potential conflict' : 'Conflict';
-    const note = specialDates
-      ? ' A course lists special dates. Verify them through TC Course Search.'
-      : potential ? ' Exact course dates are unavailable.' : '';
-    message.textContent = `${label}: ${first.label} and ${second.label} overlap on ${first.day}.${note}`;
+    const when = dates ? dates.map(dateLabel).join(', ') : first.day;
+    const note = potential ? ' Exact course dates are unavailable.' : '';
+    message.textContent = `${label}: ${first.label} and ${second.label} overlap on ${when}.${note}`;
     list.append(message);
   }
   for (const course of unscheduled) {

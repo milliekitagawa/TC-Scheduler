@@ -280,3 +280,35 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 .planner-form .schedule-actions { margin: .25rem 0 0; }
 #add-course-error { color: #8a2828; margin: 0; }
 #add-course-status { color: var(--accent); }
+
+.async-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem .7rem;
+  padding: .75rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  font-size: .85rem;
+}
+.async-row span { color: var(--muted); margin-right: .3rem; }
+.async-chip {
+  color: var(--ink);
+  background: hsl(var(--course-hue) 42% 93%);
+  border: 1px solid hsl(var(--course-hue) 32% 70%);
+  border-radius: 1rem;
+  padding: .3rem .7rem;
+  font-size: .82rem;
+  font-weight: 650;
+}
+.async-chip:hover { background: hsl(var(--course-hue) 42% 85%); }
+.calendar-block.special-block {
+  border: 2px dashed hsl(var(--course-hue) 34% 42%);
+  background: hsl(var(--course-hue) 48% 96%);
+  padding: .12rem .23rem;
+  line-height: 1.2;
+}
+.calendar-block.special-block:hover { background: hsl(var(--course-hue) 48% 89%); }
+.calendar-block.special-block small:first-of-type { font-weight: 700; font-size: .73rem; }
+.calendar-block.special-block.conflict-block { border-color: #a64f29; }
+#course-facts dd { white-space: pre-line; }
