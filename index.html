@@ -38,12 +38,19 @@
       <div id="catalog" class="catalog-layout">
         <div class="catalog-sidebar">
           <section class="personalization-panel" aria-labelledby="personalization-title">
-            <h2 id="personalization-title">✦ Personalization</h2>
-            <p>Applies to the entire catalog. Narrow results with filters.</p>
+            <div class="personalization-heading">
+              <h2 id="personalization-title">✦ Personalization</h2>
+              <details class="personalization-info">
+                <summary aria-label="About personalization">ⓘ</summary>
+                <p>Applies to the entire catalog. Narrow results with filters.</p>
+              </details>
+            </div>
+            <p id="personalization-mode" role="status">Inactive</p>
             <p id="personal-preference-summary"></p>
-            <ul id="personal-documents" aria-label="Selected degree documents" aria-live="polite" hidden></ul>
+            <ul id="personal-documents" aria-label="Confirmed academic information" aria-live="polite" hidden></ul>
             <button id="edit-preferences" type="button" aria-haspopup="dialog">Edit preferences</button>
             <button id="apply-personalization" type="button">Apply</button>
+            <p id="preference-save-status" role="status" hidden></p>
           </section>
           <form id="filters" class="filters" aria-labelledby="filters-title">
             <h2 id="filters-title">Filters</h2>
@@ -136,33 +143,43 @@
     </section>
   </main>
   <dialog id="preferences-dialog" aria-labelledby="preferences-title">
-    <h2 id="preferences-title">Edit preferences</h2>
-    <form id="preferences-form" class="planner-form">
-      <label>Interests <input name="interests" type="text" autofocus></label>
-      <label>Career goal <input name="career" type="text"></label>
-      <fieldset>
-        <legend>Degree information · optional</legend>
-        <p class="notice">This demo keeps filenames in this session. It uses sample degree information for mock recommendations.</p>
-        <label>
-          <span class="document-label"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4"/></svg> Degree requirements</span>
-          <input type="file" name="requirementsFile" accept=".pdf,.docx,.txt,image/*">
-        </label>
-        <label hidden><input type="checkbox" name="removeRequirementsFile"> <span></span></label>
-        <label>
-          <span class="document-label"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4"/></svg> Degree progress</span>
-          <input type="file" name="progressFile" accept=".pdf,.docx,.txt,image/*">
-        </label>
-        <label hidden><input type="checkbox" name="removeProgressFile"> <span></span></label>
-        <details>
-          <summary>Try sample degree information</summary>
-          <label><input type="checkbox" name="requirements"> Use sample requirement: MSTU 4083</label>
-          <label><input type="checkbox" name="progress"> Use sample completed course: MSTU 4000</label>
-        </details>
-      </fieldset>
-      <div class="schedule-actions">
-        <button type="submit">Save preferences</button>
-        <button type="button" data-close="preferences-dialog">Cancel</button>
-      </div>
+    <form id="preferences-form">
+      <section id="preferences-edit" class="planner-form">
+        <div class="preferences-heading"><h2 id="preferences-title">Edit preferences</h2><span>1 of 2</span></div>
+        <p>Personalize recommendations using your interests, goals, and academic information. All fields are optional.</p>
+        <label>Interests <textarea name="interests" rows="2" maxlength="1000"></textarea></label>
+        <label>Goals &amp; aspirations <textarea name="career" rows="2" maxlength="1000"></textarea></label>
+        <fieldset>
+          <legend>Academic information</legend>
+          <p class="notice">This demo saves filenames and uses sample extraction. You can also enter information directly.</p>
+          <label>Degree requirements <textarea name="requirements" rows="2" maxlength="4000"></textarea></label>
+          <label>Upload degree requirements <input type="file" name="requirementsFile" accept=".pdf,.docx,.txt,image/*"></label>
+          <label hidden><input type="checkbox" name="removeRequirementsFile"> <span></span></label>
+          <button type="button" data-sample="requirements">Try sample degree document</button>
+          <label>Academic progress <textarea name="progress" rows="2" maxlength="4000"></textarea></label>
+          <label>Upload academic progress <input type="file" name="progressFile" accept=".pdf,.docx,.txt,image/*"></label>
+          <label hidden><input type="checkbox" name="removeProgressFile"> <span></span></label>
+          <button type="button" data-sample="progress">Try sample progress document</button>
+        </fieldset>
+        <div class="schedule-actions">
+          <button type="button" data-close="preferences-dialog">Cancel</button>
+          <button id="review-preferences" type="button">Review preferences →</button>
+        </div>
+      </section>
+      <section id="preferences-review" class="planner-form" hidden>
+        <div class="preferences-heading"><h2 id="preferences-review-title">Review your preferences</h2><span>2 of 2</span></div>
+        <label>✦ Mock-generated summary <textarea name="summary" rows="3" maxlength="2200"></textarea></label>
+        <fieldset>
+          <legend>Review academic information</legend>
+          <label>Degree requirements <textarea name="reviewRequirements" rows="2" maxlength="4000"></textarea></label>
+          <label>Completed courses <textarea name="reviewProgress" rows="2" maxlength="4000"></textarea></label>
+        </fieldset>
+        <p>Your confirmed preferences will be used when you select Apply.</p>
+        <div class="schedule-actions">
+          <button id="back-to-preferences" type="button">Back</button>
+          <button id="confirm-preferences" type="button">Confirm &amp; save</button>
+        </div>
+      </section>
     </form>
   </dialog>
   <dialog id="course-dialog" aria-labelledby="course-title">

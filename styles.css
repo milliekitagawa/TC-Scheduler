@@ -393,7 +393,7 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 }
 .personalization-panel h2 { font-size: 1.05rem; margin: 0; }
 .personalization-panel p { color: var(--muted); font-size: .85rem; margin: 0 0 .15rem; }
-#edit-preferences { display: inline-flex; align-items: center; gap: .4rem; justify-self: start; }
+#edit-preferences { width: 100%; }
 #apply-personalization { width: 100%; background: var(--accent-surface); font-weight: 650; }
 .filters #search { margin: 0; }
 #personalized-status { margin: 0 0 .5rem; color: var(--muted); font-size: .9rem; }
@@ -425,3 +425,27 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 
 .plan-bookmarks li { display: flex; justify-content: space-between; align-items: start; gap: .4rem; }
 .remove-bookmark svg { fill: currentColor; }
+
+
+.personalization-heading, .preferences-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.preferences-heading h2, #preferences-form p { margin: 0; }
+.preferences-heading span { flex-shrink: 0; color: var(--muted); }
+.personalization-info { position: relative; }
+.personalization-info summary { list-style: none; cursor: pointer; padding: 0 .25rem; }
+.personalization-info summary::-webkit-details-marker { display: none; }
+.personalization-info p {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  width: 12rem;
+  padding: .55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+#personalization-mode { border-bottom: 1px solid var(--border); padding-bottom: .45rem; }
+#personalization-mode::before { content: "● "; }
+#personalization-mode.is-active { color: #24764a; }
+#preferences-form textarea { min-width: 0; width: 100%; font: inherit; color: inherit; padding: .5rem; border: 1px solid var(--border); border-radius: var(--radius); }
+#preferences-form fieldset { min-width: 0; }
+#review-preferences, #confirm-preferences { background: var(--accent-surface); font-weight: 650; }
