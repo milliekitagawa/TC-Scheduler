@@ -22,7 +22,7 @@ body {
 }
 
 .container {
-  width: min(100% - 2rem, 58rem);
+  width: min(100% - 2rem, 76rem);
   margin-inline: auto;
 }
 
@@ -32,6 +32,8 @@ body {
   border-bottom: 1px solid var(--border);
 }
 
+.header-brand { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.tc-logo { display: block; width: 2.25rem; height: 2.25rem; flex: 0 0 auto; background: url("./assets/teachers-college.png") center top / 12rem auto no-repeat; }
 .wordmark { font-weight: 750; }
 
 main { padding-block: clamp(1.5rem, 5vw, 3rem); }
@@ -63,7 +65,7 @@ h1 {
 }
 
 .course-list li {
-  padding: .85rem var(--space);
+  padding: 1.1rem 1.25rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -133,7 +135,8 @@ button[aria-pressed="true"] {
 .filters label { font-size: .9rem; }
 .filters input, .filters select { display: block; width: 100%; margin-top: .15rem; }
 
-.course-card { display: flex; justify-content: space-between; align-items: start; gap: .65rem; }
+.course-card { display: flex; justify-content: space-between; align-items: start; gap: 1.25rem; }
+.course-card > div:first-child { min-width: 0; flex: 1; }
 .course-title-button {
   min-height: 2rem;
   padding: 0;
@@ -180,7 +183,8 @@ dialog dd { margin: 0; overflow-wrap: anywhere; }
   .header-content { flex-wrap: wrap; }
 }
 
-.course-actions { display: grid; justify-items: end; gap: .35rem; }
+.course-actions { display: grid; justify-items: stretch; gap: .5rem; flex: 0 0 auto; }
+.course-actions button { white-space: nowrap; }
 .add-course-button { color: var(--accent); font-size: .85rem; }
 button:disabled { color: var(--muted); background: var(--page); cursor: default; }
 
@@ -332,3 +336,52 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 .course-code-row { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .65rem; }
 .requirement-badge { background: var(--accent-surface); color: var(--accent); border-radius: 1rem; padding: .15rem .6rem; font-size: .75rem; font-weight: 650; }
 .requirement-details { min-height: auto; display: inline-block; padding: .2rem 0; margin-top: .35rem; border: 0; background: transparent; color: var(--accent); text-decoration: underline; font-size: .85rem; text-align: left; }
+
+.program-requirements { padding: .8rem 1rem; margin: .75rem 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.program-requirements summary { cursor: pointer; font-weight: 650; }
+.program-requirements p, .program-requirements li { font-size: .9rem; }
+.requirement-notice p { margin: .25rem 0 .5rem; }
+
+@media (max-width: 27rem) { .header-brand { flex-wrap: wrap; gap: .5rem; } .course-actions { display: flex; flex-wrap: wrap; } }
+
+.recommendation-layout { grid-template-columns: minmax(0,1fr); }
+#for-you > .notice { max-width: none; }
+.dashboard-panel { padding: 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.dashboard-panel h2 { margin-bottom: 0; }
+.dashboard-panel .notice { max-width: none; }
+.progress-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0; }
+.progress-totals div { display: grid; gap: .15rem; padding: .8rem; border-radius: var(--radius); background: var(--accent-surface); }
+.progress-totals strong { font-size: 1.4rem; line-height: 1.2; }
+.progress-totals span { color: var(--muted); font-size: .85rem; }
+#degree-progress { width: 100%; accent-color: var(--accent); }
+.completed-editor { margin-top: 1rem; }
+.completed-editor summary { color: var(--accent); cursor: pointer; font-weight: 600; }
+.progress-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+.progress-columns > section { min-width: 0; }
+.progress-columns h3 { margin: 0; font-size: 1.05rem; }
+.progress-table-scroll { overflow-x: auto; margin: 1rem 0; }
+.progress-table { border-collapse: collapse; width: 100%; text-align: left; font-size: .9rem; }
+.progress-table th, .progress-table td { padding: .65rem .5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+.progress-table th { color: var(--muted); font-weight: 600; }
+.progress-table td small { display: block; color: var(--muted); }
+.progress-table td button { padding: .35rem .55rem; }
+.progress-table td input { width: 10rem; max-width: 100%; padding: .4rem; font: inherit; color: var(--ink); border: 1px solid var(--border); border-radius: var(--radius); }
+.completed-fields { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; }
+.course-entry-panel { padding: 1rem; border-radius: var(--radius); background: var(--accent-surface); }
+.course-entry-panel p:empty { display: none; }
+.course-entry-panel p:last-child { margin-bottom: 0; }
+.completed-fields label { display: grid; gap: .25rem; }
+.completed-fields input { min-width: 0; padding: .65rem; font: inherit; color: var(--ink); border: 1px solid var(--border); border-radius: var(--radius); }
+#completed-credit-input, #planned-credit-input { width: 6rem; }
+@media (max-width: 55rem) { .progress-columns { grid-template-columns: 1fr; } }
+@media (max-width: 35rem) { .progress-totals { grid-template-columns: 1fr; } }
+.interest-form { gap: .55rem; }
+.interest-form textarea, #requirements-review { width: 100%; font: inherit; padding: .65rem; border: 1px solid var(--border); border-radius: var(--radius); resize: vertical; }
+.interest-form input[type=file] { width: 100%; height: auto; }
+.preference-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+.preference-row label { flex: 1 1 12rem; }
+.preference-row select { display: block; margin-top: .25rem; }
+.recommend-button, #apply-requirements { justify-self: start; }
+#requirements-result { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+#requirements-result label { display: block; font-weight: 600; }
+#requirements-result button { margin-top: .5rem; }

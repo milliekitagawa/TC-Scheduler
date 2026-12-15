@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="An independent Teachers College course planning project.">
   <title>TC CourseCompass</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.js"></script>
+  <link rel="icon" type="image/svg+xml" href="./assets/tc-shield.svg">
+  <link rel="stylesheet" href="./styles.css?v=dashboard5">
+  <script type="module" src="./app.js?v=dashboard4"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-content">
-      <span class="wordmark">TC CourseCompass</span>
+      <div class="header-brand"><span class="tc-logo" role="img" aria-label="Teachers College, Columbia University"></span><span class="wordmark">TC CourseCompass</span></div>
       <nav class="switcher" aria-label="Main navigation">
         <button type="button" data-page="explore" aria-pressed="true">Explore</button>
         <button type="button" data-page="plan" aria-pressed="false">Plan</button>
@@ -23,15 +24,16 @@
     <section id="explore" aria-labelledby="catalog-title">
       <div class="section-heading">
         <h1 id="catalog-title">Explore courses</h1>
-        <label class="term-control">My program
-          <select id="program"><option value="example">Example program (demo)</option><option value="">No program selected</option></select>
+        <label class="term-control" hidden>My program
+          <select id="program"><option value="">Select a concentration</option><option value="media">Media, Culture &amp; Society</option><option value="learning">Design of Learning Technologies</option><option value="games">Design of Games for Learning</option></select>
         </label>
         <label class="term-control">Semester
           <select id="term"><option value="">Spring 2027</option></select>
         </label>
       </div>
       <p class="notice">This independent student project uses a Spring 2027 snapshot from December 13, 2026. Verify course information through official TC Course Search.</p>
-      <p class="requirement-notice">Requirement labels and categories are fictional examples for this preview, not official program guidance.</p>
+      <p class="requirement-notice" hidden>TML M.A. requirements for the 2026–2027 catalog. Some requirements are choices rather than mandatory individual courses. Earlier entrants may follow different rules. <a href="https://www.tc.columbia.edu/mathematics-science-and-technology/technology-media-and-learning/degrees--requirements/technology-media-and-learning-ma/" target="_blank" rel="noopener noreferrer">View official TC requirements</a>.</p>
+      <details class="program-requirements" id="program-requirements" hidden><summary>View degree requirements</summary><div id="requirements-summary"></div></details>
       <label class="search-label" for="search">Search courses</label>
       <input id="search" type="search" placeholder="Title, code, instructor, or keyword">
       <nav class="switcher explore-views" aria-label="Explore views">
@@ -41,7 +43,7 @@
       <div id="catalog" class="catalog-layout">
         <form id="filters" class="filters" aria-labelledby="filters-title">
           <h2 id="filters-title">Filters</h2>
-          <label>Requirement <select name="requirement" id="requirement-filter"><option value="">Any requirement</option><option value="core">Core requirement</option><option value="elective">Elective</option><option value="unknown">Unconfirmed</option></select></label>
+          <label hidden>Requirement <select name="requirement" id="requirement-filter" disabled><option value="">Any requirement</option></select></label>
           <label>Subject <select name="subject"><option value="">Any subject</option></select></label>
           <label>Instructor <select name="instructor"><option value="">Any instructor</option></select></label>
           <label>Credits <select name="credits"><option value="">Any credits</option></select></label>
@@ -61,24 +63,63 @@
       </div>
     </section>
     <section id="for-you" aria-labelledby="personal-title" hidden>
-      <h1 id="personal-title">Find courses for you</h1>
-      <p class="notice">Tell us what interests you and discover courses to explore.</p>
-      <p class="notice">We search Spring 2027 listings by keyword and use a local AI model when available. Your interests stay on this computer. Verify details through TC Course Search.</p>
+      <h1 id="personal-title">Your courses, your goals</h1>
+      <p class="notice">Share your interests, your program requirements, or both.</p>
+      <p class="notice">Your inputs stay on this computer. The local model organizes requirements and ranks a keyword-selected shortlist; review every result with your advisor and official sources.</p>
       <div class="recommendation-layout">
         <form id="interest-form" class="interest-form">
-          <h2>Your interests</h2>
-          <label for="interests">What would you like to learn about?</label>
-          <textarea id="interests" rows="6" required placeholder="For example: educational technology, design, and learning"></textarea>
-          <p>Include topics, skills, or career goals.</p>
-          <label for="preferred-day">Preferred day <span class="optional">(optional)</span></label>
-          <select id="preferred-day"><option value="">Any day</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select>
-          <label for="preferred-format">Preferred format <span class="optional">(optional)</span></label>
-          <select id="preferred-format"><option value="">Any format</option><option value="Online">Online</option><option value="In person">In person</option><option>Hybrid</option></select>
-          <button type="submit" class="recommend-button">Find recommendations</button>
+          <h2>Tell us about you</h2>
+          <label for="personal-program">TML M.A. concentration <span class="optional">(optional)</span></label>
+          <select id="personal-program"><option value="">Select a concentration</option><option value="media">Media, Culture &amp; Society</option><option value="learning">Design of Learning Technologies</option><option value="games">Design of Games for Learning</option></select>
+          <label for="interests">Your interests and goals <span class="optional">(optional)</span></label>
+          <textarea id="interests" rows="3" placeholder="Share your academic or personal interests and career goals"></textarea>
+          <label for="requirements-input">Program requirements <span class="optional">(optional)</span></label>
+          <textarea id="requirements-input" rows="5" placeholder="Paste your requirements here, or upload a document"></textarea>
+          <label for="requirements-file">Upload requirements <span class="optional">(PDF, DOCX, or text; up to 5 MB)</span></label>
+          <input id="requirements-file" type="file" accept=".pdf,.docx,.txt,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+          <p id="upload-status" role="status">Uploaded text will appear above for you to review.</p>
+          <div class="preference-row"><label for="preferred-day">Preferred day <span class="optional">(optional)</span><select id="preferred-day"><option value="">Any day</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></label>
+          <label for="preferred-format">Preferred format <span class="optional">(optional)</span><select id="preferred-format"><option value="">Any format</option><option value="Online">Online</option><option value="In person">In person</option><option>Hybrid</option></select></label></div>
+          <button type="submit" class="recommend-button">Generate my recommendations</button>
         </form>
+        <section id="requirements-result" aria-labelledby="requirements-title" hidden>
+          <h2 id="requirements-title">Your requirements</h2>
+          <p id="requirements-result-status" role="status"></p>
+          <label for="requirements-review">Review and edit the summary</label>
+          <textarea id="requirements-review" rows="6"></textarea>
+          <button id="apply-requirements" type="button">Use edited summary and update recommendations</button>
+          <p class="notice">Review against your source and confirm with your advisor. This is not a degree audit.</p>
+        </section>
+        <section class="dashboard-panel" aria-labelledby="progress-title">
+          <div class="section-heading"><h2 id="progress-title">Your degree progress</h2><a href="https://www.tc.columbia.edu/mathematics-science-and-technology/technology-media-and-learning/degrees--requirements/technology-media-and-learning-ma/" target="_blank" rel="noopener noreferrer">Official requirements ↗</a></div>
+          <p class="notice">Estimated TML M.A. progress for the 2026–2027 catalog. Verify course eligibility and your degree plan with your advisor.</p>
+          <div class="progress-totals"><div><strong id="completed-credits">0</strong><span>Completed credits</span></div><div><strong id="planned-credits">0</strong><span>Planned credits</span></div><div><strong>32</strong><span>Minimum degree credits</span></div></div>
+          <progress id="degree-progress" max="32" value="0" aria-label="Completed credits toward the 32-credit minimum"></progress>
+          <p id="progress-summary" class="notice"></p>
+          <p class="notice">Choose the category for each course and confirm how it applies with your advisor.</p>
+          <datalist id="degree-categories"><option value="Required course"><option value="Foundational knowledge"><option value="Programming"><option value="Game design &amp; development"><option value="Additional MSTU courses"><option value="Outside-program breadth"><option value="Elective"></datalist>
+          <div class="progress-columns">
+            <section aria-labelledby="completed-heading"><h3 id="completed-heading">Completed courses</h3>
+              <details class="completed-editor"><summary>Add completed courses</summary><p class="notice">Enter each course and its earned credits. Saved in this browser.</p>
+                <div class="course-entry-panel"><div class="completed-fields"><label>Category<input id="completed-category" list="degree-categories" placeholder="Choose or type a category"></label><label>Course code<input id="completed-code" placeholder="MSTU 4000"></label><label>Course name <span class="optional">(optional)</span><input id="completed-name" placeholder="Course title"></label><label>Credits<input id="completed-credit-input" type="number" min="0" max="20" step="0.5" value="3"></label><button id="add-completed" type="button">Add completed course</button></div>
+                <p id="completed-message" role="status"></p>
+                </div>
+              </details>
+              <div id="completed-list"></div>
+            </section>
+            <section aria-labelledby="planned-heading"><h3 id="planned-heading">Planned courses</h3>
+              <details class="completed-editor"><summary>Add planned courses</summary><p class="notice">Enter courses you plan to take. Saved in this browser.</p>
+                <div class="course-entry-panel"><div class="completed-fields"><label>Category<input id="planned-category" list="degree-categories" placeholder="Choose or type a category"></label><label>Course code<input id="planned-code" placeholder="MSTU 4083"></label><label>Course name <span class="optional">(optional)</span><input id="planned-name" placeholder="Course title"></label><label>Credits<input id="planned-credit-input" type="number" min="0" max="20" step="0.5" value="3"></label><button id="add-planned" type="button">Add planned course</button></div>
+                <p id="planned-message" role="status"></p>
+                </div>
+              </details>
+              <div id="planned-list"></div>
+            </section>
+          </div>
+        </section>
         <section aria-labelledby="results-title">
           <h2 id="results-title">Recommended courses</h2>
-          <p id="recommendation-status" role="status">Enter your interests to see matching courses.</p>
+          <p id="recommendation-status" role="status">Enter your interests or requirements to see matching courses.</p>
           <ul id="recommendation-list" class="course-list"></ul>
         </section>
       </div>

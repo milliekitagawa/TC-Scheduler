@@ -4,9 +4,60 @@ const search = document.querySelector('#search');
 const filters = document.querySelector('#filters');
 const term = document.querySelector('#term');
 const program = document.querySelector('#program');
-const exampleRequirements = { 'S27:13422': 'core', 'S27:13342': 'elective' };
-const requirementNames = { core: 'Core requirement', elective: 'Elective', unknown: 'Requirement unconfirmed' };
-function requirementFor(course) { return exampleRequirements[course.id] || 'unknown'; }
+const requirementSource = 'https://www.tc.columbia.edu/mathematics-science-and-technology/technology-media-and-learning/degrees--requirements/technology-media-and-learning-ma/';
+const foundationalAreas = {
+  'MSTU 4133': 'Cognitive issues and technology', 'MSTU 4088': 'Cognitive issues and technology',
+  'MSTU 4005': 'Social issues and technology', 'MSTU 4020': 'Social issues and technology',
+  'MSTU 4504': 'Social issues and technology', 'MSTU 5512': 'Social issues and technology',
+  'MSTU 4028': 'Cultural issues and technology', 'MSTU 5002': 'Cultural issues and technology',
+  'MSTU 4001': 'Educational practice and design', 'MSTU 4050': 'Educational practice and design',
+  'MSTU 4083': 'Educational practice and design',
+};
+const programmingExamples = ['MSTU 5003', 'MSTU 5013', 'MSTU 5007'];
+const gameOptions = ['MSTU 4039', 'MSTU 4040', 'MSTU 5000', 'MSTU 5015', 'MSTU 6000'];
+const concentrationSummaries = {
+  media: '<li>MSTU 4016 is required; 13 additional points of MSTU courses are listed.</li>',
+  learning: '<li>MSTU 4083 is required and also counts toward foundational knowledge.</li><li>Two programming courses (for example, MSTU 5003 and 5013), plus 10 additional points of MSTU courses.</li>',
+  games: '<li>Six points selected from three programming courses; examples include MSTU 5003, 5013 and 5007, or advisor-approved alternatives. Confirm the selection rule with an advisor.</li><li>Nine points in game design and development, plus 1–3 additional points of MSTU courses.</li>',
+};
+function requirementFor(course) {
+  if (!program.value) return [];
+  const code = course.code.toUpperCase().replace(/\s+/g, ' ').trim();
+  const results = [];
+  if (code === 'MSTU 4000') results.push({type:'required', label:'Required · Core Seminar', detail:'MSTU 4000 Core Seminar is required for 1 point.'});
+  if (code === 'MSTU 4900') results.push({type:'required', label:'Required · Integrative seminar', detail:'MSTU 4900 Integrative Project Seminar is required in the final semester (0 or 1 point).'});
+  if (program.value === 'media' && code === 'MSTU 4016') results.push({type:'required', label:'Required · Concentration', detail:'MSTU 4016 is required for Media, Culture & Society.'});
+  if (program.value === 'learning' && code === 'MSTU 4083') results.push({type:'required', label:'Required · Concentration', detail:'MSTU 4083 is required for Design of Learning Technologies and also counts toward foundational knowledge.'});
+  if (foundationalAreas[code]) results.push({type:'foundational', label:'Foundational knowledge', detail:`Listed under ${foundationalAreas[code]}. Students need at least 9 points across at least three foundational areas; not every listed course is individually required.`});
+  if (program.value === 'learning' && ['MSTU 5003','MSTU 5013'].includes(code)) results.push({type:'programming', label:'Programming · example', detail:'Listed as an example toward the two-course programming requirement; consult an advisor about eligible courses.'});
+  if (program.value === 'games' && programmingExamples.includes(code)) results.push({type:'programming', label:'Programming · example', detail:'Listed as an example within the programming requirement; advisor-approved alternatives may be available.'});
+  if (program.value === 'games' && gameOptions.includes(code)) results.push({type:'games', label:'Game design & development', detail:'Listed as an option in the 9-point game design and development requirement.'});
+  if (course.subject === 'MSTU') results.push({type:'additional', label:'Additional MSTU · may count', detail:'This MSTU course may count toward the additional MSTU points for this concentration. Eligibility and how points are applied should be confirmed with your advisor.'});
+  else if (course.subject) results.push({type:'breadth', label:'Outside-program breadth · may count', detail:'This course is outside the MSTU subject area and may count toward the breadth requirement. Confirm its eligibility and your individual plan with your advisor.'});
+  return results;
+}
+const requirementFilterOptions = {
+  required: 'Required course', foundational: 'Foundational knowledge', programming: 'Programming',
+  games: 'Game design & development', additional: 'Additional MSTU courses',
+  breadth: 'Outside-program breadth', unknown: 'No specific requirement identified',
+};
+function updateRequirementOptions() {
+  const select = document.querySelector('#requirement-filter');
+  const choices = ['required', 'foundational'];
+  if (program.value === 'learning' || program.value === 'games') choices.push('programming');
+  if (program.value === 'games') choices.push('games');
+  choices.push('additional', 'breadth', 'unknown');
+  select.replaceChildren(new Option('Any requirement', ''), ...choices.map(key => new Option(requirementFilterOptions[key], key)));
+  select.disabled = !program.value;
+}
+function renderRequirementSummary() {
+  const panel = document.querySelector('#program-requirements');
+  panel.hidden = !program.value;
+  document.querySelector('#requirements-summary').innerHTML = program.value ? `
+    <p><strong>All concentrations:</strong> At least 32 points, including MSTU 4000 (1 point); at least 9 foundational points across at least three areas; at least 6 points outside TML; and an integrative project with MSTU 4900 in the final semester.</p>
+    <p><strong>Concentration:</strong></p><ul>${concentrationSummaries[program.value]}</ul>
+    <p>Course choices and advisor-approved alternatives can affect how requirements are met. Check the <a href="${requirementSource}" target="_blank" rel="noopener noreferrer">official 2026–2027 requirements</a> and consult your advisor.</p>` : '';
+}
 const dialog = document.querySelector('#course-dialog');
 const planBookmarks = document.querySelector('#plan-bookmarks');
 const bookmarkStatus = document.querySelector('#bookmark-status');
@@ -260,15 +311,19 @@ function renderCourseCard(course, fromSchedule = false) {
     details.textContent = `Selected: ${formatCredits({ min: credits, max: credits })}`;
   }
 
-  if (!fromSchedule && state.activePage === 'explore' && program.value === 'example') {
+  if (!fromSchedule && state.activePage === 'explore' && program.value) {
     const codeRow = document.createElement('div');
     codeRow.className = 'course-code-row';
-    const badge = document.createElement('span');
-    badge.className = 'requirement-badge';
-    badge.textContent = requirementNames[requirementFor(course)];
-    codeRow.append(code, badge);
+    codeRow.append(code);
+    const requirements = requirementFor(course);
+    for (const requirement of requirements) {
+      const badge = document.createElement('span');
+      badge.className = 'requirement-badge';
+      badge.textContent = requirement.label;
+      codeRow.append(badge);
+    }
     content.append(codeRow, heading, details, meetings);
-    if (requirementFor(course) !== 'unknown') {
+    if (requirements.length) {
       const detailsButton = document.createElement('button');
       detailsButton.type = 'button';
       detailsButton.className = 'requirement-details';
@@ -276,9 +331,17 @@ function renderCourseCard(course, fromSchedule = false) {
       detailsButton.setAttribute('aria-label', `See requirement details for ${course.title}`);
       detailsButton.addEventListener('click', () => {
         showCourseDetails(course);
-        const message = document.createElement('p');
+        const message = document.createElement('div');
         message.className = 'requirement-notice';
-        message.textContent = `${requirementNames[requirementFor(course)]}. This is fictional preview data; verify requirements with your program.`;
+        for (const requirement of requirements) {
+          const line = document.createElement('p');
+          line.textContent = requirement.detail;
+          message.append(line);
+        }
+        const source = document.createElement('a');
+        source.href = requirementSource; source.target = '_blank'; source.rel = 'noopener noreferrer';
+        source.textContent = 'Official TC requirements (2026–2027)';
+        message.append(source);
         document.querySelector('#course-facts').before(message);
         dialog.addEventListener('close', () => message.remove(), { once: true });
       });
@@ -331,7 +394,7 @@ function renderResults() {
   const courses = state.courses.filter(course => {
     return (state.exploreView !== 'bookmarked' || isBookmarked(course))
       && (!term.value || course.term === term.value)
-      && (!selected.requirement || (program.value === 'example' && requirementFor(course) === selected.requirement))
+      && (!selected.requirement || (program.value && (selected.requirement === 'unknown' ? !requirementFor(course).some(item => !['additional', 'breadth'].includes(item.type)) : requirementFor(course).some(item => item.type === selected.requirement))))
       && matchesSearch(course, query)
       && matchesFilters(course, selected);
   });
@@ -405,6 +468,11 @@ function updateSchedule(course, included, schedule = activeSchedule(), credits =
 }
 
 function addCourse(course, schedule, credits) {
+  const otherCourses = state.courses.filter(item => Object.hasOwn(schedule.courses, item.id));
+  const events = getCalendarEvents([...otherCourses, course]);
+  for (const commitment of schedule.commitments) events.push({ ...commitment, commitment, label: commitment.title });
+  const conflicts = detectScheduleConflicts(events).filter(({first, second}) => first.course?.id === course.id || second.course?.id === course.id);
+  if (conflicts.length && !window.confirm(`This course has a possible schedule conflict in ${schedule.name}. Add it anyway?`)) return;
   if (!isBookmarked(course)) toggleBookmark(course);
   updateSchedule(course, true, schedule, credits);
   if (state.activePage === 'for-you') renderRecommendations();
@@ -510,8 +578,7 @@ function createCalendarBlock(event, startHour, hourCount, lane, laneCount) {
   return button;
 }
 
-function renderWeeklyCalendar(events, asynchronous) {
-  const calendar = document.querySelector('#weekly-calendar');
+function renderWeeklyCalendar(events, asynchronous, calendar = document.querySelector('#weekly-calendar')) {
   const days = daysOfWeek.filter((day, index) => index < 5 || events.some(event => event.day === day));
   const startHour = Math.floor(Math.min(480, ...events.map(event => minutesAfterMidnight(event.start))) / 60);
   const endHour = Math.ceil(Math.max(1320, ...events.map(event => minutesAfterMidnight(event.end))) / 60);
@@ -579,6 +646,7 @@ function renderSchedule() {
   document.querySelector('#unscheduled-list').replaceChildren(...unscheduled.map(course => renderCourseCard(course, true)));
   renderConflicts(events, unscheduled);
   renderWeeklyCalendar(events, asynchronous);
+  renderDashboard();
 }
 
 function setActiveButton(selector, active) {
@@ -595,7 +663,7 @@ for (const button of document.querySelectorAll('[data-page]')) {
     document.querySelector('#plan').hidden = state.activePage !== 'plan';
     document.querySelector('#for-you').hidden = state.activePage !== 'for-you';
     if (state.activePage === 'plan') renderPlanBookmarks();
-    else renderResults();
+    else { renderResults(); if (state.activePage === 'for-you') renderDashboard(); }
   });
 }
 
@@ -631,6 +699,8 @@ function renderRecommendations() {
     const explanation = document.createElement('p');
     explanation.className = 'match-reason';
     const reasons = [`${keywordMode ? 'Keyword match' : 'AI suggestion'}: ${reason}`];
+    const requirement = requirementFor(course).filter(item => !['additional', 'breadth'].includes(item.type));
+    if (requirement.length) reasons.push(`May count toward: ${requirement.map(item => item.label).join(', ')}. Verify eligibility.`);
     if (day) reasons.push(hasDay ? `Meets your ${day} preference.` : (course.meetings.some(meeting => meeting.days.length) ? `Not listed on ${day}.` : course.scheduleType === 'asynchronous' ? 'Asynchronous with no fixed day.' : 'Meeting day is unavailable.'));
     if (format) reasons.push(hasFormat ? `Matches your ${format.toLowerCase()} preference.` : (course.modality ? `Listed format: ${course.modality}.` : 'Format is not specified.'));
     if (course.restrictions.length || course.instructorApprovalRequired) reasons.push('Restrictions or instructor approval may apply; open the course details.');
@@ -638,44 +708,89 @@ function renderRecommendations() {
     card.firstElementChild.append(explanation);
     return card;
   }));
-  recommendationStatus.textContent = matches.length ? `${matches.length} suggested course ${matches.length === 1 ? 'section' : 'sections'}. ${keywordMode ? 'Local AI unavailable. Showing keyword matches.' : 'Ranked with local AI and your preferences.'}`
+  recommendationStatus.textContent = matches.length ? `${matches.length} suggested course ${matches.length === 1 ? 'section' : 'sections'}. ${keywordMode ? 'Local AI unavailable. Showing keyword matches.' : 'AI-ranked from up to eight keyword-matched courses; check results and course requirements.'}`
     : 'No matches found. Try different keywords from the Spring 2027 catalog.';
 }
+const requirementsInput = document.querySelector('#requirements-input');
+const requirementsReview = document.querySelector('#requirements-review');
+const requirementsResult = document.querySelector('#requirements-result');
+const requirementsResultStatus = document.querySelector('#requirements-result-status');
+const fileInput = document.querySelector('#requirements-file');
+const uploadStatus = document.querySelector('#upload-status');
+let extractingFile = false;
+let lastSubmittedRequirements = '';
+fileInput.addEventListener('change', async () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { uploadStatus.textContent = 'Please choose a file no larger than 5 MB.'; fileInput.value = ''; return; }
+  extractingFile = true;
+  uploadStatus.textContent = 'Reading your document locally…';
+  try {
+    const data = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = () => reject(new Error('Could not read the selected file.'));
+      reader.readAsDataURL(file);
+    });
+    const response = await fetch('/api/extract', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:file.name, data})});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Could not read the document.');
+    requirementsInput.value = result.text;
+    uploadStatus.textContent = `${file.name} loaded. Review the extracted text above before generating.`;
+  } catch (error) { uploadStatus.textContent = error.message || 'Could not read the document.'; fileInput.value = ''; }
+  finally { extractingFile = false; }
+});
 interestForm.addEventListener('submit', async event => {
   event.preventDefault();
   const interests = interestInput.value.trim();
-  if (!interests || !state.loaded) return;
+  const requirements = requirementsInput.value.trim();
+  if (extractingFile) { recommendationStatus.textContent = 'Please wait until the document finishes loading.'; return; }
+  if (!interests && !requirements) { recommendationStatus.textContent = 'Enter interests, requirements, or both.'; return; }
+  if (!state.loaded) { recommendationStatus.textContent = 'Course listings could not load.'; return; }
   const button = interestForm.querySelector('[type="submit"]');
   button.disabled = true;
   recommendationList.replaceChildren();
-  recommendationStatus.textContent = 'Searching the Spring 2027 catalog. This may take a moment…';
+  requirementsResult.hidden = true;
+  recommendationStatus.textContent = 'Reviewing your information and searching the Spring 2027 catalog. This may take a moment…';
   try {
-    const response = await fetch('/api/recommend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ interests }) });
+    const response = await fetch('/api/recommend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ interests, requirements }) });
     const data = await response.json();
     if (!response.ok || !Array.isArray(data.recommendations)) throw new Error(data.error || 'Unable to get recommendations.');
-    keywordMode = data.mode === "keyword";
+    keywordMode = data.mode === 'keyword';
+    if (requirements) {
+      requirementsResult.hidden = false;
+      requirementsReview.value = keywordMode ? requirements : data.summary;
+      lastSubmittedRequirements = requirements;
+      requirementsResultStatus.textContent = keywordMode
+        ? 'Local AI unavailable: showing your original text, not an AI summary. You can edit it below.'
+        : 'AI-generated summary. Compare it with your original document and correct any mistakes.';
+    }
     const seen = new Set();
     aiRecommendations = data.recommendations.filter(item => {
       if (!item || typeof item.id !== 'string' || typeof item.reason !== 'string' || !Number.isFinite(item.relevance) || item.relevance < 3 || item.relevance > 5 || seen.has(item.id)) return false;
-      seen.add(item.id);
-      return true;
+      seen.add(item.id); return true;
     });
     submittedPreferences = { day: document.querySelector('#preferred-day').value, format: document.querySelector('#preferred-format').value };
     renderRecommendations();
-  } catch (error) {
-    recommendationStatus.textContent = error.message || 'The local AI is unavailable. Please try again.';
-  } finally {
-    button.disabled = false;
-  }
+  } catch (error) { recommendationStatus.textContent = error.message || 'The local AI is unavailable. Please try again.'; }
+  finally { button.disabled = false; }
+});
+document.querySelector('#apply-requirements').addEventListener('click', () => {
+  const edited = requirementsReview.value.trim();
+  if (!edited) { requirementsResultStatus.textContent = 'Enter a summary before updating recommendations.'; return; }
+  requirementsInput.value = edited;
+  interestForm.requestSubmit();
 });
 
 search.addEventListener('input', renderResults);
 term.addEventListener('change', renderResults);
 program.addEventListener('change', () => {
-  const requirementFilter = document.querySelector('#requirement-filter');
-  requirementFilter.disabled = !program.value;
-  if (!program.value) requirementFilter.value = '';
+  updateRequirementOptions();
+  renderRequirementSummary();
   renderResults();
+  document.querySelector('#personal-program').value = program.value;
+  renderDashboard();
+  renderRecommendations();
 });
 filters.addEventListener('input', renderResults);
 filters.addEventListener('submit', event => event.preventDefault());
@@ -684,12 +799,88 @@ document.querySelector('#clear-filters').addEventListener('click', () => {
   renderResults();
 });
 
+const progressStorageKeys = { completed: 'coursecompass.completedCourses', planned: 'coursecompass.plannedCourses' };
+function readProgressCourses(kind) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(progressStorageKeys[kind]) || '[]');
+    return Array.isArray(saved) ? saved.filter(item => typeof item.code === 'string' && Number.isFinite(item.credits) && item.credits >= 0) : [];
+  } catch { return []; }
+}
+const progressCourses = { completed: readProgressCourses('completed'), planned: readProgressCourses('planned') };
+function saveProgress(kind) {
+  try { localStorage.setItem(progressStorageKeys[kind], JSON.stringify(progressCourses[kind])); }
+  catch { document.querySelector(`#${kind}-message`).textContent = 'Could not save courses for your next visit.'; }
+}
+function renderDashboard() {
+  const completedCodes = new Set(progressCourses.completed.map(item => item.code));
+  const completed = progressCourses.completed.reduce((sum, item) => sum + item.credits, 0);
+  const planned = progressCourses.planned.filter(item => !completedCodes.has(item.code)).reduce((sum, item) => sum + item.credits, 0);
+  document.querySelector('#completed-credits').textContent = completed;
+  document.querySelector('#planned-credits').textContent = planned;
+  document.querySelector('#degree-progress').value = Math.min(completed, 32);
+  document.querySelector('#progress-summary').textContent = `${completed} completed credits out of the 32-credit minimum; ${planned} additional credits planned. Credits may not all apply to your degree.`;
+  for (const kind of ['completed', 'planned']) renderProgressTable(kind, completedCodes);
+}
+function renderProgressTable(kind, completedCodes) {
+  const container = document.querySelector(`#${kind}-list`);
+  const entries = progressCourses[kind];
+  container.replaceChildren();
+  if (!entries.length) {
+    const empty = document.createElement('p'); empty.className = 'notice'; empty.textContent = `No ${kind} courses added yet.`; container.append(empty); return;
+  }
+  const scroll = document.createElement('div'); scroll.className = 'progress-table-scroll';
+  const table = document.createElement('table'); table.className = 'progress-table';
+  const head = document.createElement('thead'); const headerRow = document.createElement('tr');
+  for (const text of ['Category', 'Course', 'Credits', '']) {
+    const cell = document.createElement('th'); cell.scope = 'col'; cell.textContent = text; headerRow.append(cell);
+  }
+  head.append(headerRow); table.append(head);
+  const body = document.createElement('tbody');
+  for (const entry of entries) {
+    const row = document.createElement('tr');
+    const code = entry.code.toUpperCase().replace(/\s+/g, ' ').trim();
+    const course = state.courses.find(item => item.code.toUpperCase().replace(/\s+/g, ' ').trim() === code);
+    const categoryCell = document.createElement('td');
+    const category = document.createElement('input'); category.type = 'text'; category.setAttribute('list', 'degree-categories');
+    category.setAttribute('aria-label', `Category for ${code} (${kind})`); category.placeholder = 'Choose category'; category.value = entry.category || '';
+    category.addEventListener('change', () => { entry.category = category.value.trim(); saveProgress(kind); });
+    categoryCell.append(category); row.append(categoryCell);
+    const courseCell = document.createElement('td'); courseCell.textContent = `${code}${entry.name || course?.title ? ` · ${entry.name || course.title}` : ''}`;
+    if (kind === 'planned' && completedCodes.has(code)) { const note = document.createElement('small'); note.textContent = 'Already counted as completed'; courseCell.append(note); }
+    row.append(courseCell);
+    const creditCell = document.createElement('td'); creditCell.textContent = entry.credits; row.append(creditCell);
+    const actionCell = document.createElement('td'); const remove = document.createElement('button');
+    remove.type = 'button'; remove.textContent = 'Remove'; remove.setAttribute('aria-label', `Remove ${code} from ${kind} courses`);
+    remove.onclick = () => { progressCourses[kind] = progressCourses[kind].filter(item => item !== entry); saveProgress(kind); renderDashboard(); };
+    actionCell.append(remove); row.append(actionCell); body.append(row);
+  }
+  table.append(body); scroll.append(table); container.append(scroll);
+}
+for (const kind of ['completed', 'planned']) {
+  document.querySelector(`#add-${kind}`).addEventListener('click', () => {
+    const codeInput = document.querySelector(`#${kind}-code`);
+    const creditInput = document.querySelector(`#${kind}-credit-input`);
+    const categoryInput = document.querySelector(`#${kind}-category`);
+    const nameInput = document.querySelector(`#${kind}-name`);
+    const code = codeInput.value.toUpperCase().trim().replace(/\s+/g, ' ');
+    const credits = Number(creditInput.value);
+    const message = document.querySelector(`#${kind}-message`);
+    if (!/^[A-Z&]{2,6} \d{4}[A-Z]?$/.test(code) || !creditInput.value || !Number.isFinite(credits) || credits < 0 || credits > 20) { message.textContent = 'Enter a course code such as MSTU 4000 and credits between 0 and 20.'; return; }
+    if (progressCourses[kind].some(item => item.code === code)) { message.textContent = `This course is already in your ${kind} list.`; return; }
+    progressCourses[kind].push({code, credits, category: categoryInput.value.trim(), name: nameInput.value.trim()});
+    message.textContent = `${code} added.`; saveProgress(kind);
+    codeInput.value = ''; categoryInput.value = ''; nameInput.value = ''; renderDashboard();
+  });
+}
+document.querySelector('#personal-program').addEventListener('change', event => { program.value = event.target.value; program.dispatchEvent(new Event('change')); });
+
 async function initialize() {
   try {
     state.courses = await loadCourseData();
     populateFilters(state.courses);
     state.loaded = true;
     renderResults();
+    renderDashboard();
     if (state.activePage === 'plan') renderPlanBookmarks();
   } catch (error) {
     console.error(error);
