@@ -68,7 +68,14 @@ const state = {
   courses: [],
   loaded: false,
   activePage: 'explore',
-  exploreView: 'all',
+  recommendations: null,
+  preferences: {
+    interests: 'educational technology',
+    career: 'instructional designer',
+    requirements: false,
+    progress: false,
+    filenames: { requirementsFile: 'sample-degree-requirements.pdf' },
+  },
   bookmarkIds: readBookmarks(),
   activeScheduleId: 'schedule-a',
   schedules: [{ id: 'schedule-a', name: 'Schedule A', courses: {}, commitments: [] }],
@@ -279,8 +286,17 @@ function showCourseDetails(course, fromSchedule = false) {
 
 function setBookmarkButton(button, course) {
   const bookmarked = isBookmarked(course);
-  button.textContent = bookmarked ? 'Bookmarked' : 'Bookmark';
   button.setAttribute('aria-pressed', String(bookmarked));
+}
+
+function createBookmarkButton(course, label = 'Bookmark') {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'bookmark-button';
+  button.setAttribute('aria-label', `${label} ${course.title}, section ${course.section}`);
+  button.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  setBookmarkButton(button, course);
+  return button;
 }
 
 function renderCourseCard(course, fromSchedule = false) {
@@ -350,38 +366,12 @@ function renderCourseCard(course, fromSchedule = false) {
   } else content.append(code, heading, details, meetings);
   item.append(content);
   if (!fromSchedule) {
-    const button = document.createElement('button');
-    button.className = 'bookmark-button';
-    button.setAttribute('aria-label', `Bookmark ${course.title}, section ${course.section}`);
-    setBookmarkButton(button, course);
+    const button = createBookmarkButton(course);
     button.addEventListener('click', () => {
       toggleBookmark(course);
-      if (state.exploreView === 'bookmarked') {
-        renderResults();
-        document.querySelector('[data-view="bookmarked"]').focus();
-      } else {
-        setBookmarkButton(button, course);
-      }
+      setBookmarkButton(button, course);
     });
-    const addButton = document.createElement('button');
-    addButton.className = 'add-course-button';
-    const schedule = activeSchedule();
-    const alreadyAdded = Object.hasOwn(schedule.courses, course.id);
-    const canChoose = state.schedules.length > 1;
-    addButton.textContent = canChoose ? 'Add to schedule' : alreadyAdded ? 'Added' : 'Add to schedule';
-    addButton.disabled = alreadyAdded && !canChoose;
-    addButton.setAttribute('aria-label', `${addButton.textContent}: ${course.title}, section ${course.section}`);
-    addButton.addEventListener('click', () => {
-      if (canChoose || course.credits.min !== course.credits.max) {
-        openAddCourse(course, canChoose);
-      } else {
-        addCourse(course, schedule, course.credits.min);
-      }
-    });
-    const actions = document.createElement('div');
-    actions.className = 'course-actions';
-    actions.append(button, addButton);
-    item.append(actions);
+    item.append(button);
   }
   return item;
 }
@@ -392,20 +382,29 @@ function renderResults() {
   const selected = Object.fromEntries(new FormData(filters));
   const query = normalizeSearch(search.value);
   const courses = state.courses.filter(course => {
-    return (state.exploreView !== 'bookmarked' || isBookmarked(course))
-      && (!term.value || course.term === term.value)
+    return (!term.value || course.term === term.value)
       && (!selected.requirement || (program.value && (selected.requirement === 'unknown' ? !requirementFor(course).some(item => !['additional', 'breadth'].includes(item.type)) : requirementFor(course).some(item => item.type === selected.requirement))))
       && matchesSearch(course, query)
       && matchesFilters(course, selected);
   });
 
-  courseList.replaceChildren(...courses.map(course => renderCourseCard(course)));
-  status.textContent = courses.length === 1 ? '1 course section' : `${courses.length} course sections`;
-  if (!courses.length) {
-    status.textContent = state.exploreView === 'bookmarked' && !state.bookmarkIds.length
-      ? 'No bookmarks yet. Bookmark courses from All Courses.'
-      : '0 course sections. Try adjusting your search or filters.';
+  const recommendations = state.recommendations ?? new Map();
+  if (recommendations.size) {
+    courses.sort((first, second) =>
+      (recommendations.get(second.id)?.rank ?? 0) - (recommendations.get(first.id)?.rank ?? 0));
   }
+  courseList.replaceChildren(...courses.map(course => {
+    const card = renderCourseCard(course);
+    const match = recommendations.get(course.id);
+    if (match) card.firstElementChild.append(renderSuggestion(match));
+    return card;
+  }));
+  const shown = courses.some(course => recommendations.has(course.id));
+  const label = document.querySelector('#personalized-status');
+  label.hidden = state.recommendations === null || courses.length === 0;
+  label.textContent = shown ? 'Personalized order · Sample recommendations' : 'No recommended courses match your current search and filters.';
+  status.textContent = courses.length === 1 ? '1 course section' : `${courses.length} course sections`;
+  if (!courses.length) status.textContent = '0 course sections. Try adjusting your search or filters.';
   if (selected.start && selected.end && selected.start > selected.end) {
     status.textContent = '0 course sections. Enter an end time after the start time.';
   }
@@ -414,10 +413,14 @@ function renderResults() {
 function renderPlanBookmarks() {
   const courses = state.courses.filter(isBookmarked);
   planBookmarks.replaceChildren(...courses.map(createPlannerChecklistItem));
-  document.querySelector('#plan-status').textContent = courses.length
-    ? '' : 'Bookmark a course in Explore to see it here.';
+  updatePlanBookmarkStatus();
   renderScheduleTabs();
   renderSchedule();
+}
+
+function updatePlanBookmarkStatus() {
+  document.querySelector('#plan-status').textContent = planBookmarks.childElementCount
+    ? '' : 'Bookmark a course in Explore to see it here.';
 }
 
 function createPlannerChecklistItem(course) {
@@ -436,7 +439,7 @@ function createPlannerChecklistItem(course) {
       updateSchedule(course, false);
     } else if (course.credits.min !== course.credits.max) {
       checkbox.checked = false;
-      openAddCourse(course, false);
+      openAddCourse(course);
     } else {
       addCourse(course, activeSchedule(), course.credits.min);
     }
@@ -445,7 +448,19 @@ function createPlannerChecklistItem(course) {
   details.textContent = `${formatCredits(course.credits)} · ${formatMeetings(course)}`;
   summary.append(title, details);
   label.append(checkbox, summary);
-  item.append(label);
+  const unbookmark = createBookmarkButton(course, 'Unbookmark');
+  unbookmark.removeAttribute('aria-pressed');
+  unbookmark.classList.add('remove-bookmark');
+  unbookmark.addEventListener('click', () => {
+    const focusRow = item.nextElementSibling ?? item.previousElementSibling;
+    toggleBookmark(course);
+    item.remove();
+    updatePlanBookmarkStatus();
+    const focusTarget = focusRow?.querySelector('.remove-bookmark')
+      ?? document.querySelector('#plan-bookmark-title');
+    focusTarget.focus();
+  });
+  item.append(label, unbookmark);
   return item;
 }
 
@@ -475,19 +490,7 @@ function addCourse(course, schedule, credits) {
   if (conflicts.length && !window.confirm(`This course has a possible schedule conflict in ${schedule.name}. Add it anyway?`)) return;
   if (!isBookmarked(course)) toggleBookmark(course);
   updateSchedule(course, true, schedule, credits);
-  if (state.activePage === 'for-you') renderRecommendations();
-  if (state.activePage === 'explore') {
-    const card = [...courseList.children].find(item => item.dataset.courseId === course.id);
-    const restoreFocus = card?.contains(document.activeElement);
-    const feedback = document.querySelector('#add-course-status');
-    feedback.textContent = `${course.title} added to ${schedule.name}.`;
-    feedback.hidden = false;
-    renderResults();
-    if (restoreFocus) {
-      [...courseList.children].find(item => item.dataset.courseId === course.id)
-        ?.querySelector('.bookmark-button').focus();
-    }
-  }
+
 }
 
 function minutesAfterMidnight(time) {
@@ -667,122 +670,6 @@ for (const button of document.querySelectorAll('[data-page]')) {
   });
 }
 
-for (const button of document.querySelectorAll('[data-view]')) {
-  button.addEventListener('click', () => {
-    state.exploreView = button.dataset.view;
-    setActiveButton('[data-view]', button);
-    renderResults();
-  });
-}
-
-
-const interestForm = document.querySelector('#interest-form');
-const interestInput = document.querySelector('#interests');
-const recommendationList = document.querySelector('#recommendation-list');
-const recommendationStatus = document.querySelector('#recommendation-status');
-let submittedPreferences = null;
-let aiRecommendations = [];
-let keywordMode = false;
-function renderRecommendations() {
-  if (!submittedPreferences || !state.loaded) return;
-  const { day, format } = submittedPreferences;
-  const matches = aiRecommendations.map(result => {
-    const course = state.courses.find(item => item.id === result.id);
-    if (!course) return null;
-    const hasDay = day && course.meetings.some(meeting => meeting.days.includes(day));
-    const hasFormat = format && (course.modality || '').toLowerCase() === format.toLowerCase();
-    return { course, reason: result.reason, relevance: result.relevance, hasDay, hasFormat,
-      score: result.relevance * 2 + (hasDay ? 1 : 0) + (hasFormat ? 1 : 0) };
-  }).filter(Boolean).sort((a, b) => b.score - a.score || b.relevance - a.relevance);
-  recommendationList.replaceChildren(...matches.map(({ course, reason, hasDay, hasFormat }) => {
-    const card = renderCourseCard(course);
-    const explanation = document.createElement('p');
-    explanation.className = 'match-reason';
-    const reasons = [`${keywordMode ? 'Keyword match' : 'AI suggestion'}: ${reason}`];
-    const requirement = requirementFor(course).filter(item => !['additional', 'breadth'].includes(item.type));
-    if (requirement.length) reasons.push(`May count toward: ${requirement.map(item => item.label).join(', ')}. Verify eligibility.`);
-    if (day) reasons.push(hasDay ? `Meets your ${day} preference.` : (course.meetings.some(meeting => meeting.days.length) ? `Not listed on ${day}.` : course.scheduleType === 'asynchronous' ? 'Asynchronous with no fixed day.' : 'Meeting day is unavailable.'));
-    if (format) reasons.push(hasFormat ? `Matches your ${format.toLowerCase()} preference.` : (course.modality ? `Listed format: ${course.modality}.` : 'Format is not specified.'));
-    if (course.restrictions.length || course.instructorApprovalRequired) reasons.push('Restrictions or instructor approval may apply; open the course details.');
-    explanation.textContent = reasons.join(' ');
-    card.firstElementChild.append(explanation);
-    return card;
-  }));
-  recommendationStatus.textContent = matches.length ? `${matches.length} suggested course ${matches.length === 1 ? 'section' : 'sections'}. ${keywordMode ? 'Local AI unavailable. Showing keyword matches.' : 'AI-ranked from up to eight keyword-matched courses; check results and course requirements.'}`
-    : 'No matches found. Try different keywords from the Spring 2027 catalog.';
-}
-const requirementsInput = document.querySelector('#requirements-input');
-const requirementsReview = document.querySelector('#requirements-review');
-const requirementsResult = document.querySelector('#requirements-result');
-const requirementsResultStatus = document.querySelector('#requirements-result-status');
-const fileInput = document.querySelector('#requirements-file');
-const uploadStatus = document.querySelector('#upload-status');
-let extractingFile = false;
-let lastSubmittedRequirements = '';
-fileInput.addEventListener('change', async () => {
-  const file = fileInput.files[0];
-  if (!file) return;
-  if (file.size > 5 * 1024 * 1024) { uploadStatus.textContent = 'Please choose a file no larger than 5 MB.'; fileInput.value = ''; return; }
-  extractingFile = true;
-  uploadStatus.textContent = 'Reading your document locally…';
-  try {
-    const data = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result.split(',')[1]);
-      reader.onerror = () => reject(new Error('Could not read the selected file.'));
-      reader.readAsDataURL(file);
-    });
-    const response = await fetch('/api/extract', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:file.name, data})});
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'Could not read the document.');
-    requirementsInput.value = result.text;
-    uploadStatus.textContent = `${file.name} loaded. Review the extracted text above before generating.`;
-  } catch (error) { uploadStatus.textContent = error.message || 'Could not read the document.'; fileInput.value = ''; }
-  finally { extractingFile = false; }
-});
-interestForm.addEventListener('submit', async event => {
-  event.preventDefault();
-  const interests = interestInput.value.trim();
-  const requirements = requirementsInput.value.trim();
-  if (extractingFile) { recommendationStatus.textContent = 'Please wait until the document finishes loading.'; return; }
-  if (!interests && !requirements) { recommendationStatus.textContent = 'Enter interests, requirements, or both.'; return; }
-  if (!state.loaded) { recommendationStatus.textContent = 'Course listings could not load.'; return; }
-  const button = interestForm.querySelector('[type="submit"]');
-  button.disabled = true;
-  recommendationList.replaceChildren();
-  requirementsResult.hidden = true;
-  recommendationStatus.textContent = 'Reviewing your information and searching the Spring 2027 catalog. This may take a moment…';
-  try {
-    const response = await fetch('/api/recommend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ interests, requirements }) });
-    const data = await response.json();
-    if (!response.ok || !Array.isArray(data.recommendations)) throw new Error(data.error || 'Unable to get recommendations.');
-    keywordMode = data.mode === 'keyword';
-    if (requirements) {
-      requirementsResult.hidden = false;
-      requirementsReview.value = keywordMode ? requirements : data.summary;
-      lastSubmittedRequirements = requirements;
-      requirementsResultStatus.textContent = keywordMode
-        ? 'Local AI unavailable: showing your original text, not an AI summary. You can edit it below.'
-        : 'AI-generated summary. Compare it with your original document and correct any mistakes.';
-    }
-    const seen = new Set();
-    aiRecommendations = data.recommendations.filter(item => {
-      if (!item || typeof item.id !== 'string' || typeof item.reason !== 'string' || !Number.isFinite(item.relevance) || item.relevance < 3 || item.relevance > 5 || seen.has(item.id)) return false;
-      seen.add(item.id); return true;
-    });
-    submittedPreferences = { day: document.querySelector('#preferred-day').value, format: document.querySelector('#preferred-format').value };
-    renderRecommendations();
-  } catch (error) { recommendationStatus.textContent = error.message || 'The local AI is unavailable. Please try again.'; }
-  finally { button.disabled = false; }
-});
-document.querySelector('#apply-requirements').addEventListener('click', () => {
-  const edited = requirementsReview.value.trim();
-  if (!edited) { requirementsResultStatus.textContent = 'Enter a summary before updating recommendations.'; return; }
-  requirementsInput.value = edited;
-  interestForm.requestSubmit();
-});
-
-search.addEventListener('input', renderResults);
 term.addEventListener('change', renderResults);
 program.addEventListener('change', () => {
   updateRequirementOptions();
@@ -790,14 +677,137 @@ program.addEventListener('change', () => {
   renderResults();
   document.querySelector('#personal-program').value = program.value;
   renderDashboard();
-  renderRecommendations();
 });
 filters.addEventListener('input', renderResults);
 filters.addEventListener('submit', event => event.preventDefault());
 document.querySelector('#clear-filters').addEventListener('click', () => {
-  filters.reset();
+  for (const field of filters.querySelectorAll('select, input[type=time]')) field.value = '';
   renderResults();
 });
+
+const personalizationButton = document.querySelector('#apply-personalization');
+personalizationButton.addEventListener('click', () => {
+  if (state.recommendations === null) {
+    state.recommendations = mockRecommendations(state.preferences);
+  } else {
+    state.recommendations = null;
+  }
+  personalizationButton.textContent = state.recommendations === null ? 'Apply' : 'Remove';
+  renderResults();
+});
+
+const preferencesDialog = document.querySelector('#preferences-dialog');
+const preferencesForm = document.querySelector('#preferences-form');
+const documentFields = [
+  { file: 'requirementsFile', remove: 'removeRequirementsFile' },
+  { file: 'progressFile', remove: 'removeProgressFile' },
+];
+
+function renderPreferenceSummary() {
+  const { interests, career, filenames } = state.preferences;
+  const careerGoal = career.toLowerCase() === 'instructional designer'
+    ? 'to work as an instructional designer'
+    : career;
+  const clauses = [
+    interests && `you’re interested in ${interests}`,
+    careerGoal && `your career goal is ${careerGoal}`,
+  ].filter(Boolean);
+  const summary = clauses.join(', and ');
+  document.querySelector('#personal-preference-summary').textContent = summary
+    ? summary[0].toUpperCase() + summary.slice(1) + '.'
+    : 'Add an interest or a career goal.';
+  const list = document.querySelector('#personal-documents');
+  const names = Object.values(filenames);
+  list.hidden = names.length === 0;
+  list.replaceChildren(...names.map(name => {
+    const row = document.createElement('li');
+    row.textContent = `✓ ${name}`;
+    return row;
+  }));
+}
+
+document.querySelector('#edit-preferences').addEventListener('click', () => {
+  preferencesForm.reset();
+  for (const name of ['interests', 'career']) preferencesForm.elements[name].value = state.preferences[name];
+  for (const name of ['requirements', 'progress']) preferencesForm.elements[name].checked = state.preferences[name];
+  for (const { file, remove } of documentFields) {
+    const filename = state.preferences.filenames[file];
+    const label = preferencesForm.elements[remove].closest('label');
+    label.hidden = !filename;
+    label.querySelector('span').textContent = filename ? `Remove ${filename}` : '';
+  }
+  preferencesDialog.showModal();
+});
+
+preferencesForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const fields = preferencesForm.elements;
+  const filenames = { ...state.preferences.filenames };
+  for (const { file, remove } of documentFields) {
+    const selectedFile = fields[file].files[0];
+    if (selectedFile) filenames[file] = selectedFile.name;
+    else if (fields[remove].checked) delete filenames[file];
+  }
+  state.preferences = {
+    interests: fields.interests.value.trim(),
+    career: fields.career.value.trim(),
+    requirements: fields.requirements.checked,
+    progress: fields.progress.checked,
+    filenames,
+  };
+  if (state.recommendations !== null) {
+    state.recommendations = mockRecommendations(state.preferences);
+    renderResults();
+  }
+  renderPreferenceSummary();
+  preferencesDialog.close();
+});
+
+renderPreferenceSummary();
+
+function mockRecommendations(preferences) {
+  const interests = normalizeSearch(preferences.interests ?? '');
+  const career = normalizeSearch(preferences.career ?? '');
+  const interestMatch = interests.includes('educational technology');
+  const careerMatch = career.includes('instructional design');
+  const matches = new Map();
+  if (interestMatch) {
+    matches.set('S27:13422', {
+      rank: 1,
+      tags: ['Interest match'],
+      reason: 'Explore how technology can support school improvement, connecting to your interest in educational technology.',
+    });
+  }
+  const tags = [];
+  if (interestMatch) tags.push('Interest match');
+  if (careerMatch) tags.push('Career match');
+  if (preferences.requirements) tags.push('Potential requirement match');
+  if (tags.length) {
+    const reason = careerMatch
+      ? 'Practice designing learning experiences for varied learners, which fits your goal of becoming an instructional designer.'
+      : interestMatch ? 'Explore how educational technology can support the design of learning experiences.'
+        : 'This course appears in the sample requirements you confirmed.';
+    matches.set('S27:12552', { rank: 2, tags, reason });
+  }
+  return matches;
+}
+
+function renderSuggestion({ tags, reason }) {
+  const section = document.createElement('section');
+  section.className = 'course-suggestion';
+  const label = document.createElement('strong');
+  label.textContent = '✦ Why this course';
+  const tagList = document.createElement('ul');
+  for (const tag of tags) {
+    const item = document.createElement('li');
+    item.textContent = tag;
+    tagList.append(item);
+  }
+  const explanation = document.createElement('p');
+  explanation.textContent = reason;
+  section.append(label, tagList, explanation);
+  return section;
+}
 
 const progressStorageKeys = { completed: 'coursecompass.completedCourses', planned: 'coursecompass.plannedCourses' };
 function readProgressCourses(kind) {
@@ -1041,13 +1051,12 @@ function updateAddCourseAvailability() {
   addCourseForm.querySelector('[type="submit"]').disabled = alreadyAdded;
 }
 
-function openAddCourse(course, allowScheduleChoice) {
+function openAddCourse(course) {
   pendingCourse = course;
   document.querySelector('#add-course-name').textContent = `${course.code} · ${course.title}`;
-  const schedules = allowScheduleChoice ? state.schedules : [activeSchedule()];
-  destination.replaceChildren(...schedules.map(schedule => new Option(schedule.name, schedule.id)));
-  destination.value = state.activeScheduleId;
-  destination.disabled = !allowScheduleChoice;
+  const schedule = activeSchedule();
+  destination.replaceChildren(new Option(schedule.name, schedule.id));
+  destination.disabled = true;
   creditInput.replaceChildren();
   for (let value = course.credits.min; value <= course.credits.max; value += 1) {
     creditInput.add(new Option(value, value));
@@ -1057,7 +1066,6 @@ function openAddCourse(course, allowScheduleChoice) {
   addCourseDialog.showModal();
 }
 
-destination.addEventListener('change', updateAddCourseAvailability);
 addCourseForm.addEventListener('submit', event => {
   event.preventDefault();
   const schedule = state.schedules.find(item => item.id === destination.value);

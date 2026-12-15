@@ -16,11 +16,12 @@
       <nav class="switcher" aria-label="Main navigation">
         <button type="button" data-page="explore" aria-pressed="true">Explore</button>
         <button type="button" data-page="plan" aria-pressed="false">Plan</button>
-        <button type="button" data-page="for-you" aria-pressed="false">For You</button>
+        <button type="button" data-page="for-you" aria-pressed="false">My Degree</button>
       </nav>
     </div>
   </header>
   <main class="container">
+    <p id="bookmark-status" class="visually-hidden" role="status"></p>
     <section id="explore" aria-labelledby="catalog-title">
       <div class="section-heading">
         <h1 id="catalog-title">Explore courses</h1>
@@ -34,15 +35,20 @@
       <p class="notice">This independent student project uses a Spring 2027 snapshot from December 13, 2026. Verify course information through official TC Course Search.</p>
       <p class="requirement-notice" hidden>TML M.A. requirements for the 2026–2027 catalog. Some requirements are choices rather than mandatory individual courses. Earlier entrants may follow different rules. <a href="https://www.tc.columbia.edu/mathematics-science-and-technology/technology-media-and-learning/degrees--requirements/technology-media-and-learning-ma/" target="_blank" rel="noopener noreferrer">View official TC requirements</a>.</p>
       <details class="program-requirements" id="program-requirements" hidden><summary>View degree requirements</summary><div id="requirements-summary"></div></details>
-      <label class="search-label" for="search">Search courses</label>
-      <input id="search" type="search" placeholder="Title, code, instructor, or keyword">
-      <nav class="switcher explore-views" aria-label="Explore views">
-        <button type="button" data-view="all" aria-pressed="true">All Courses</button>
-        <button type="button" data-view="bookmarked" aria-pressed="false">Bookmarked</button>
-      </nav>
       <div id="catalog" class="catalog-layout">
-        <form id="filters" class="filters" aria-labelledby="filters-title">
-          <h2 id="filters-title">Filters</h2>
+        <div class="catalog-sidebar">
+          <section class="personalization-panel" aria-labelledby="personalization-title">
+            <h2 id="personalization-title">✦ Personalization</h2>
+            <p>Applies to the entire catalog. Narrow results with filters.</p>
+            <p id="personal-preference-summary"></p>
+            <ul id="personal-documents" aria-label="Selected degree documents" aria-live="polite" hidden></ul>
+            <button id="edit-preferences" type="button" aria-haspopup="dialog">Edit preferences</button>
+            <button id="apply-personalization" type="button">Apply</button>
+          </section>
+          <form id="filters" class="filters" aria-labelledby="filters-title">
+            <h2 id="filters-title">Filters</h2>
+            <label for="search">Search courses</label>
+            <input id="search" type="search" placeholder="Title, code, instructor, or keyword">
           <label hidden>Requirement <select name="requirement" id="requirement-filter" disabled><option value="">Any requirement</option></select></label>
           <label>Subject <select name="subject"><option value="">Any subject</option></select></label>
           <label>Instructor <select name="instructor"><option value="">Any instructor</option></select></label>
@@ -51,45 +57,22 @@
           <label>Starts at or after <input name="start" type="time"></label>
           <label>Ends at or before <input name="end" type="time"></label>
           <label>Modality <select name="modality"><option value="">Any modality</option></select></label>
-          <button id="clear-filters" type="button">Clear Filters</button>
-        </form>
+          <button id="clear-filters" type="button">Clear filters</button>
+          </form>
+        </div>
         <div>
+          <p id="personalized-status" hidden></p>
           <p id="catalog-status" role="status">Loading Spring 2027 listings…</p>
-          <p id="bookmark-status" class="visually-hidden" role="status"></p>
-          <p id="add-course-status" role="status" hidden></p>
           <ul id="course-list" class="course-list"></ul>
           <noscript>Enable JavaScript to load the Spring 2027 course listings.</noscript>
         </div>
       </div>
     </section>
     <section id="for-you" aria-labelledby="personal-title" hidden>
-      <h1 id="personal-title">Your courses, your goals</h1>
-      <p class="notice">Share your interests, your program requirements, or both.</p>
-      <p class="notice">Your inputs stay on this computer. The local model organizes requirements and ranks a keyword-selected shortlist; review every result with your advisor and official sources.</p>
-      <div class="recommendation-layout">
-        <form id="interest-form" class="interest-form">
-          <h2>Tell us about you</h2>
-          <label for="personal-program">TML M.A. concentration <span class="optional">(optional)</span></label>
-          <select id="personal-program"><option value="">Select a concentration</option><option value="media">Media, Culture &amp; Society</option><option value="learning">Design of Learning Technologies</option><option value="games">Design of Games for Learning</option></select>
-          <label for="interests">Your interests and goals <span class="optional">(optional)</span></label>
-          <textarea id="interests" rows="3" placeholder="Share your academic or personal interests and career goals"></textarea>
-          <label for="requirements-input">Program requirements <span class="optional">(optional)</span></label>
-          <textarea id="requirements-input" rows="5" placeholder="Paste your requirements here, or upload a document"></textarea>
-          <label for="requirements-file">Upload requirements <span class="optional">(PDF, DOCX, or text; up to 5 MB)</span></label>
-          <input id="requirements-file" type="file" accept=".pdf,.docx,.txt,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
-          <p id="upload-status" role="status">Uploaded text will appear above for you to review.</p>
-          <div class="preference-row"><label for="preferred-day">Preferred day <span class="optional">(optional)</span><select id="preferred-day"><option value="">Any day</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></label>
-          <label for="preferred-format">Preferred format <span class="optional">(optional)</span><select id="preferred-format"><option value="">Any format</option><option value="Online">Online</option><option value="In person">In person</option><option>Hybrid</option></select></label></div>
-          <button type="submit" class="recommend-button">Generate my recommendations</button>
-        </form>
-        <section id="requirements-result" aria-labelledby="requirements-title" hidden>
-          <h2 id="requirements-title">Your requirements</h2>
-          <p id="requirements-result-status" role="status"></p>
-          <label for="requirements-review">Review and edit the summary</label>
-          <textarea id="requirements-review" rows="6"></textarea>
-          <button id="apply-requirements" type="button">Use edited summary and update recommendations</button>
-          <p class="notice">Review against your source and confirm with your advisor. This is not a degree audit.</p>
-        </section>
+      <h1 id="personal-title">My Degree</h1>
+      <label for="personal-program">TML M.A. concentration</label>
+      <select id="personal-program"><option value="">Select a concentration</option><option value="media">Media, Culture &amp; Society</option><option value="learning">Design of Learning Technologies</option><option value="games">Design of Games for Learning</option></select>
+      <div>
         <section class="dashboard-panel" aria-labelledby="progress-title">
           <div class="section-heading"><h2 id="progress-title">Your degree progress</h2><a href="https://www.tc.columbia.edu/mathematics-science-and-technology/technology-media-and-learning/degrees--requirements/technology-media-and-learning-ma/" target="_blank" rel="noopener noreferrer">Official requirements ↗</a></div>
           <p class="notice">Estimated TML M.A. progress for the 2026–2027 catalog. Verify course eligibility and your degree plan with your advisor.</p>
@@ -117,18 +100,13 @@
             </section>
           </div>
         </section>
-        <section aria-labelledby="results-title">
-          <h2 id="results-title">Recommended courses</h2>
-          <p id="recommendation-status" role="status">Enter your interests or requirements to see matching courses.</p>
-          <ul id="recommendation-list" class="course-list"></ul>
-        </section>
       </div>
     </section>
     <section id="plan" aria-labelledby="plan-title" hidden>
       <h1 id="plan-title">Plan your schedule</h1>
       <div class="plan-layout">
         <aside aria-labelledby="plan-bookmark-title">
-          <h2 id="plan-bookmark-title">Bookmarked courses</h2>
+          <h2 id="plan-bookmark-title" tabindex="-1">Bookmarked courses</h2>
           <p id="plan-status"></p>
           <ul id="plan-bookmarks" class="plan-bookmarks"></ul>
         </aside>
@@ -157,6 +135,36 @@
       </div>
     </section>
   </main>
+  <dialog id="preferences-dialog" aria-labelledby="preferences-title">
+    <h2 id="preferences-title">Edit preferences</h2>
+    <form id="preferences-form" class="planner-form">
+      <label>Interests <input name="interests" type="text" autofocus></label>
+      <label>Career goal <input name="career" type="text"></label>
+      <fieldset>
+        <legend>Degree information · optional</legend>
+        <p class="notice">This demo keeps filenames in this session. It uses sample degree information for mock recommendations.</p>
+        <label>
+          <span class="document-label"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4"/></svg> Degree requirements</span>
+          <input type="file" name="requirementsFile" accept=".pdf,.docx,.txt,image/*">
+        </label>
+        <label hidden><input type="checkbox" name="removeRequirementsFile"> <span></span></label>
+        <label>
+          <span class="document-label"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4"/></svg> Degree progress</span>
+          <input type="file" name="progressFile" accept=".pdf,.docx,.txt,image/*">
+        </label>
+        <label hidden><input type="checkbox" name="removeProgressFile"> <span></span></label>
+        <details>
+          <summary>Try sample degree information</summary>
+          <label><input type="checkbox" name="requirements"> Use sample requirement: MSTU 4083</label>
+          <label><input type="checkbox" name="progress"> Use sample completed course: MSTU 4000</label>
+        </details>
+      </fieldset>
+      <div class="schedule-actions">
+        <button type="submit">Save preferences</button>
+        <button type="button" data-close="preferences-dialog">Cancel</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="course-dialog" aria-labelledby="course-title">
     <form method="dialog" class="dialog-actions"><button autofocus>Close</button></form>
     <h2 id="course-title"></h2>

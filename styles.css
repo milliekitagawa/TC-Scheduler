@@ -183,9 +183,6 @@ dialog dd { margin: 0; overflow-wrap: anywhere; }
   .header-content { flex-wrap: wrap; }
 }
 
-.course-actions { display: grid; justify-items: stretch; gap: .5rem; flex: 0 0 auto; }
-.course-actions button { white-space: nowrap; }
-.add-course-button { color: var(--accent); font-size: .85rem; }
 button:disabled { color: var(--muted); background: var(--page); cursor: default; }
 
 .plan-layout {
@@ -283,7 +280,6 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 .planner-form label { display: grid; gap: .25rem; font-weight: 600; }
 .planner-form .schedule-actions { margin: .25rem 0 0; }
 #add-course-error { color: #8a2828; margin: 0; }
-#add-course-status { color: var(--accent); }
 
 .async-row {
   display: flex;
@@ -342,7 +338,7 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 .program-requirements p, .program-requirements li { font-size: .9rem; }
 .requirement-notice p { margin: .25rem 0 .5rem; }
 
-@media (max-width: 27rem) { .header-brand { flex-wrap: wrap; gap: .5rem; } .course-actions { display: flex; flex-wrap: wrap; } }
+@media (max-width: 27rem) { .header-brand { flex-wrap: wrap; gap: .5rem; } }
 
 .recommendation-layout { grid-template-columns: minmax(0,1fr); }
 #for-you > .notice { max-width: none; }
@@ -385,3 +381,47 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 #requirements-result { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
 #requirements-result label { display: block; font-weight: 600; }
 #requirements-result button { margin-top: .5rem; }
+
+.catalog-sidebar { display: grid; gap: .75rem; min-width: 0; }
+.personalization-panel {
+  display: grid;
+  gap: .45rem;
+  padding: .85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.personalization-panel h2 { font-size: 1.05rem; margin: 0; }
+.personalization-panel p { color: var(--muted); font-size: .85rem; margin: 0 0 .15rem; }
+#edit-preferences { display: inline-flex; align-items: center; gap: .4rem; justify-self: start; }
+#apply-personalization { width: 100%; background: var(--accent-surface); font-weight: 650; }
+.filters #search { margin: 0; }
+#personalized-status { margin: 0 0 .5rem; color: var(--muted); font-size: .9rem; }
+.bookmark-button svg { display: block; fill: none; }
+.bookmark-button[aria-pressed="true"] svg { fill: currentColor; }
+.course-suggestion {
+  margin-top: .45rem;
+  padding: .5rem .65rem;
+  border-radius: var(--radius);
+  background: #eaf5ee;
+  color: #214c39;
+  font-size: .9rem;
+}
+.course-suggestion p { margin: .25rem 0 0; }
+.course-suggestion ul { display: flex; flex-wrap: wrap; gap: .25rem; padding: 0; margin: .25rem 0 0; list-style: none; }
+.course-suggestion li { padding: .05rem .4rem; background: #fff; border-radius: 4px; font-size: .82rem; }
+#preferences-form fieldset { border: 1px solid var(--border); border-radius: var(--radius); }
+#preferences-form fieldset label { margin-top: .35rem; }
+#preferences-form fieldset label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: .45rem; }
+#preferences-form input[type="file"] { width: 100%; min-width: 0; }
+.document-label { display: inline-flex; align-items: center; gap: .35rem; }
+#personal-documents { list-style: none; padding: 0; margin: 0; color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+#personal-preference-summary { color: var(--ink); }
+#preferences-form input[type="checkbox"] { min-height: auto; accent-color: var(--accent); }
+
+@media (max-width: 42rem) {
+  .filters label[for="search"], .filters #search { grid-column: 1 / -1; }
+}
+
+.plan-bookmarks li { display: flex; justify-content: space-between; align-items: start; gap: .4rem; }
+.remove-bookmark svg { fill: currentColor; }
