@@ -662,8 +662,9 @@ for (const button of document.querySelectorAll('[data-page]')) {
     document.querySelector('#explore').hidden = state.activePage !== 'explore';
     document.querySelector('#plan').hidden = state.activePage !== 'plan';
     document.querySelector('#for-you').hidden = state.activePage !== 'for-you';
+    document.querySelector('#my-degree').hidden = state.activePage !== 'my-degree';
     if (state.activePage === 'plan') renderPlanBookmarks();
-    else { renderResults(); if (state.activePage === 'for-you') renderDashboard(); }
+    else { renderResults(); if (state.activePage === 'my-degree') renderDashboard(); }
   });
 }
 

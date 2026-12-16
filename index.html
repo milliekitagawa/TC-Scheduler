@@ -6,8 +6,8 @@
   <meta name="description" content="An independent Teachers College course planning project.">
   <title>TC CourseCompass</title>
   <link rel="icon" type="image/svg+xml" href="./assets/tc-shield.svg">
-  <link rel="stylesheet" href="./styles.css?v=dashboard5">
-  <script type="module" src="./app.js?v=dashboard4"></script>
+  <link rel="stylesheet" href="./styles.css?v=mydegree1">
+  <script type="module" src="./app.js?v=mydegree1"></script>
 </head>
 <body>
   <header class="site-header">
@@ -17,6 +17,7 @@
         <button type="button" data-page="explore" aria-pressed="true">Explore</button>
         <button type="button" data-page="plan" aria-pressed="false">Plan</button>
         <button type="button" data-page="for-you" aria-pressed="false">For You</button>
+        <button type="button" data-page="my-degree" aria-pressed="false">My Degree</button>
       </nav>
     </div>
   </header>
@@ -69,8 +70,6 @@
       <div class="recommendation-layout">
         <form id="interest-form" class="interest-form">
           <h2>Tell us about you</h2>
-          <label for="personal-program">TML M.A. concentration <span class="optional">(optional)</span></label>
-          <select id="personal-program"><option value="">Select a concentration</option><option value="media">Media, Culture &amp; Society</option><option value="learning">Design of Learning Technologies</option><option value="games">Design of Games for Learning</option></select>
           <label for="interests">Your interests and goals <span class="optional">(optional)</span></label>
           <textarea id="interests" rows="3" placeholder="Share your academic or personal interests and career goals"></textarea>
           <label for="requirements-input">Program requirements <span class="optional">(optional)</span></label>
@@ -90,6 +89,21 @@
           <button id="apply-requirements" type="button">Use edited summary and update recommendations</button>
           <p class="notice">Review against your source and confirm with your advisor. This is not a degree audit.</p>
         </section>
+        <section aria-labelledby="results-title">
+          <h2 id="results-title">Recommended courses</h2>
+          <p id="recommendation-status" role="status">Enter your interests or requirements to see matching courses.</p>
+          <ul id="recommendation-list" class="course-list"></ul>
+        </section>
+      </div>
+    </section>
+    <section id="my-degree" aria-labelledby="my-degree-title" hidden>
+      <h1 id="my-degree-title">My Degree</h1>
+      <p class="notice">Track completed and planned courses in one place.</p>
+      <div class="degree-layout">
+        <div class="dashboard-panel degree-program">
+          <label for="personal-program">TML M.A. concentration <span class="optional">(optional)</span></label>
+          <select id="personal-program"><option value="">Select a concentration</option><option value="media">Media, Culture &amp; Society</option><option value="learning">Design of Learning Technologies</option><option value="games">Design of Games for Learning</option></select>
+        </div>
         <section class="dashboard-panel" aria-labelledby="progress-title">
           <div class="section-heading"><h2 id="progress-title">Your degree progress</h2><a href="https://www.tc.columbia.edu/mathematics-science-and-technology/technology-media-and-learning/degrees--requirements/technology-media-and-learning-ma/" target="_blank" rel="noopener noreferrer">Official requirements ↗</a></div>
           <p class="notice">Estimated TML M.A. progress for the 2026–2027 catalog. Verify course eligibility and your degree plan with your advisor.</p>
@@ -116,11 +130,6 @@
               <div id="planned-list"></div>
             </section>
           </div>
-        </section>
-        <section aria-labelledby="results-title">
-          <h2 id="results-title">Recommended courses</h2>
-          <p id="recommendation-status" role="status">Enter your interests or requirements to see matching courses.</p>
-          <ul id="recommendation-list" class="course-list"></ul>
         </section>
       </div>
     </section>

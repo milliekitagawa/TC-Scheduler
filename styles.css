@@ -347,6 +347,9 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 .recommendation-layout { grid-template-columns: minmax(0,1fr); }
 #for-you > .notice { max-width: none; }
 .dashboard-panel { padding: 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.degree-layout { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
+.degree-program label { display: block; font-weight: 600; }
+.degree-program select { display: block; width: 100%; margin-top: .5rem; }
 .dashboard-panel h2 { margin-bottom: 0; }
 .dashboard-panel .notice { max-width: none; }
 .progress-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0; }
