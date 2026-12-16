@@ -397,7 +397,7 @@ function renderResults() {
   courseList.replaceChildren(...courses.map(course => {
     const card = renderCourseCard(course);
     const match = recommendations.get(course.id);
-    if (match) card.firstElementChild.append(renderSuggestion(match));
+    if (match) card.append(renderSuggestion(match));
     return card;
   }));
   const shown = courses.some(course => recommendations.has(course.id));
@@ -848,17 +848,23 @@ function mockRecommendations(preferences) {
 function renderSuggestion({ tags, reason }) {
   const section = document.createElement('section');
   section.className = 'course-suggestion';
-  const label = document.createElement('strong');
-  label.textContent = '✦ Why this course';
+  section.setAttribute('aria-label', 'Why this course');
+  const tagRow = document.createElement('div');
+  tagRow.className = 'suggestion-tags';
+  const icon = document.createElement('span');
+  icon.className = 'suggestion-icon';
+  icon.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5l1.9 5.1L17 12l-5.1 1.9L10 19l-1.9-5.1L3 12l5.1-1.9L10 5zM19 3v4m-2-2h4"/></svg>';
   const tagList = document.createElement('ul');
   for (const tag of tags) {
     const item = document.createElement('li');
     item.textContent = tag;
+    item.dataset.match = tag;
     tagList.append(item);
   }
   const explanation = document.createElement('p');
   explanation.textContent = reason;
-  section.append(label, tagList, explanation);
+  tagRow.append(icon, tagList);
+  section.append(tagRow, explanation);
   return section;
 }
 

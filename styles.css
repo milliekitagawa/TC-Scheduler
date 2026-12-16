@@ -118,7 +118,7 @@ button[aria-pressed="true"] {
 
 .catalog-layout {
   display: grid;
-  grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr);
+  grid-template-columns: clamp(15rem, 27%, 19rem) minmax(0, 1fr);
   align-items: start;
   gap: 1.25rem;
 }
@@ -399,17 +399,26 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 #personalized-status { margin: 0 0 .5rem; color: var(--muted); font-size: .9rem; }
 .bookmark-button svg { display: block; fill: none; }
 .bookmark-button[aria-pressed="true"] svg { fill: currentColor; }
-.course-suggestion {
-  margin-top: .45rem;
-  padding: .5rem .65rem;
-  border-radius: var(--radius);
-  background: #eaf5ee;
-  color: #214c39;
-  font-size: .9rem;
+.course-card:has(> .course-suggestion) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .65rem 1rem;
 }
-.course-suggestion p { margin: .25rem 0 0; }
-.course-suggestion ul { display: flex; flex-wrap: wrap; gap: .25rem; padding: 0; margin: .25rem 0 0; list-style: none; }
-.course-suggestion li { padding: .05rem .4rem; background: #fff; border-radius: 4px; font-size: .82rem; }
+.course-suggestion {
+  grid-column: 1 / -1;
+  padding: .65rem .75rem;
+  border-radius: var(--radius);
+  background: #f1f6fc;
+  color: #435774;
+  font-size: .92rem;
+}
+.suggestion-tags { display: flex; align-items: start; gap: .35rem; }
+.suggestion-icon { flex: none; display: grid; place-items: center; min-height: 1.45rem; color: #52749e; }
+.course-suggestion p { margin: .55rem 0 0; }
+.course-suggestion ul { display: flex; flex-wrap: wrap; gap: .3rem; padding: 0; margin: 0; list-style: none; }
+.course-suggestion li { padding: .12rem .48rem; border-radius: .45rem; background: #dce8f8; color: #2f527f; font-size: .82rem; }
+.course-suggestion li[data-match="Potential requirement match"] { background: #e9dff4; color: #62477d; }
+.course-suggestion li:is([data-match="Career match"], [data-match="Skill development"]) { background: #dceee7; color: #24634f; }
 #preferences-form fieldset { border: 1px solid var(--border); border-radius: var(--radius); }
 #preferences-form fieldset label { margin-top: .35rem; }
 #preferences-form fieldset label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: .45rem; }
@@ -449,3 +458,12 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 #preferences-form textarea { min-width: 0; width: 100%; font: inherit; color: inherit; padding: .5rem; border: 1px solid var(--border); border-radius: var(--radius); }
 #preferences-form fieldset { min-width: 0; }
 #review-preferences, #confirm-preferences { background: var(--accent-surface); font-weight: 650; }
+
+.site-footer {
+  padding-block: var(--space);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .85rem;
+}
+.site-footer p { margin-block: 0; }
