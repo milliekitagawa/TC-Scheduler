@@ -67,10 +67,17 @@
           <button id="clear-filters" type="button">Clear filters</button>
           </form>
         </div>
-        <div>
+        <div class="catalog-results">
           <p id="personalized-status" hidden></p>
-          <p id="catalog-status" role="status">Loading Spring 2027 listings…</p>
-          <ul id="course-list" class="course-list"></ul>
+          <p id="catalog-status" role="status" tabindex="-1">Loading Spring 2027 listings…</p>
+          <div id="course-results-scroll" role="region" aria-label="Course cards" tabindex="0">
+            <ul id="course-list" class="course-list"></ul>
+          </div>
+          <nav id="catalog-pagination" aria-label="Course results pages" hidden>
+            <button id="previous-courses" type="button">Previous</button>
+            <span id="catalog-page-count"></span>
+            <button id="next-courses" type="button">Next</button>
+          </nav>
           <noscript>Enable JavaScript to load the Spring 2027 course listings.</noscript>
         </div>
       </div>

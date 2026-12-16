@@ -22,7 +22,7 @@ body {
 }
 
 .container {
-  width: min(100% - 2rem, 76rem);
+  width: min(100% - clamp(2rem, 8vw, 8rem), 66rem);
   margin-inline: auto;
 }
 
@@ -467,3 +467,37 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
   font-size: .85rem;
 }
 .site-footer p { margin-block: 0; }
+
+#catalog-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: .65rem;
+  margin-top: 1rem;
+}
+#catalog-page-count { color: var(--muted); font-size: .9rem; }
+
+#course-results-scroll {
+  max-block-size: clamp(16rem, calc(100dvh - 17rem), 52rem);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  padding: .15rem;
+}
+
+@media (width > 42rem) {
+  .catalog-layout { align-items: stretch; }
+  .catalog-results {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  #course-results-scroll {
+    flex: 1 1 0;
+    min-block-size: 0;
+    max-block-size: none;
+    /* Let the sidebar set the row height. Course cards scroll within it. */
+    contain: size;
+  }
+}

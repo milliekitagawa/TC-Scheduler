@@ -1,4 +1,10 @@
 const courseList = document.querySelector('#course-list');
+const resultsScroll = document.querySelector('#course-results-scroll');
+const catalogPagination = document.querySelector('#catalog-pagination');
+const catalogPageCount = document.querySelector('#catalog-page-count');
+const previousCourses = document.querySelector('#previous-courses');
+const nextCourses = document.querySelector('#next-courses');
+const coursesPerPage = 25;
 const status = document.querySelector('#catalog-status');
 const search = document.querySelector('#search');
 const filters = document.querySelector('#filters');
@@ -67,6 +73,7 @@ const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Sat
 const state = {
   courses: [],
   loaded: false,
+  catalogPage: 1,
   activePage: 'explore',
   recommendations: null,
   preferences: {
@@ -380,6 +387,7 @@ function renderCourseCard(course, fromSchedule = false) {
 function renderResults() {
   if (!state.loaded) return;
 
+  resultsScroll.scrollTop = 0;
   const selected = Object.fromEntries(new FormData(filters));
   const query = normalizeSearch(search.value);
   const courses = state.courses.filter(course => {
@@ -394,7 +402,17 @@ function renderResults() {
     courses.sort((first, second) =>
       (recommendations.get(second.id)?.rank ?? 0) - (recommendations.get(first.id)?.rank ?? 0));
   }
-  courseList.replaceChildren(...courses.map(course => {
+  const pageCount = Math.max(1, Math.ceil(courses.length / coursesPerPage));
+  state.catalogPage = Math.min(state.catalogPage, pageCount);
+  const start = (state.catalogPage - 1) * coursesPerPage;
+  const page = courses.slice(start, start + coursesPerPage);
+
+  catalogPagination.hidden = pageCount === 1;
+  catalogPageCount.textContent = `Page ${state.catalogPage} of ${pageCount}`;
+  previousCourses.disabled = state.catalogPage === 1;
+  nextCourses.disabled = state.catalogPage === pageCount;
+
+  courseList.replaceChildren(...page.map(course => {
     const card = renderCourseCard(course);
     const match = recommendations.get(course.id);
     if (match) card.append(renderSuggestion(match));
@@ -405,10 +423,26 @@ function renderResults() {
   label.hidden = state.recommendations === null || courses.length === 0;
   label.textContent = shown ? 'Personalized order · Sample recommendations' : 'No recommended courses match your current search and filters.';
   status.textContent = courses.length === 1 ? '1 course section' : `${courses.length} course sections`;
+  if (pageCount > 1) {
+    status.textContent = `Showing ${start + 1}–${start + page.length} of ${courses.length} course sections`;
+  }
   if (!courses.length) status.textContent = '0 course sections. Try adjusting your search or filters.';
   if (selected.start && selected.end && selected.start > selected.end) {
     status.textContent = '0 course sections. Enter an end time after the start time.';
   }
+}
+
+function resetCatalogPage() {
+  state.catalogPage = 1;
+  renderResults();
+}
+
+for (const [button, offset] of [[previousCourses, -1], [nextCourses, 1]]) {
+  button.addEventListener('click', () => {
+    state.catalogPage += offset;
+    renderResults();
+    status.focus({ preventScroll: true });
+  });
 }
 
 function renderPlanBookmarks() {
@@ -671,19 +705,19 @@ for (const button of document.querySelectorAll('[data-page]')) {
   });
 }
 
-term.addEventListener('change', renderResults);
+term.addEventListener('change', resetCatalogPage);
 program.addEventListener('change', () => {
   updateRequirementOptions();
   renderRequirementSummary();
-  renderResults();
+  resetCatalogPage();
   document.querySelector('#personal-program').value = program.value;
   renderDashboard();
 });
-filters.addEventListener('input', renderResults);
+filters.addEventListener('input', resetCatalogPage);
 filters.addEventListener('submit', event => event.preventDefault());
 document.querySelector('#clear-filters').addEventListener('click', () => {
   for (const field of filters.querySelectorAll('select, input[type=time]')) field.value = '';
-  renderResults();
+  resetCatalogPage();
 });
 
 const personalizationButton = document.querySelector('#apply-personalization');
@@ -699,7 +733,7 @@ personalizationButton.addEventListener('click', () => {
   personalizationMode.textContent = active ? 'Active' : 'Inactive';
   personalizationMode.classList.toggle('is-active', active);
   preferenceSaveStatus.hidden = true;
-  renderResults();
+  resetCatalogPage();
 });
 
 const preferencesDialog = document.querySelector('#preferences-dialog');
