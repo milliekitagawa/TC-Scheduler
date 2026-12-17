@@ -1139,9 +1139,22 @@ function saveProgress(kind) {
 }
 function renderDegreeProgress() {
   const selected = degreePrograms[program.value];
-  document.querySelector('#degree-progress-empty').hidden = Boolean(selected);
-  document.querySelector('#degree-progress-content').hidden = !selected;
-  if (!selected) return;
+  const content = document.querySelector('#degree-progress-content');
+  const summary = document.querySelector('#progress-summary');
+  const review = document.querySelector('#degree-credit-review');
+  const completedSegment = document.querySelector('#degree-completed-segment');
+  const plannedSegment = document.querySelector('#degree-planned-segment');
+  content.classList.toggle('degree-progress-placeholder', !selected);
+  document.querySelector('#degree-progress-program').textContent = selected?.name ?? 'No program selected';
+  if (!selected) {
+    for (const id of ['completed-credits', 'planned-credits', 'minimum-degree-credits']) {
+      document.getElementById(id).textContent = '—';
+    }
+    completedSegment.style.width = plannedSegment.style.width = '0%';
+    summary.textContent = '— of — credits completed (—%) · — more planned';
+    review.hidden = true;
+    return;
+  }
 
   const groups = degreeRequirementGroups();
   const listedCodes = new Set(groups.flatMap(group => group.codes));
@@ -1158,16 +1171,14 @@ function renderDegreeProgress() {
   const completedWidth = Math.min(percent, 100);
   const plannedWidth = Math.min(upcoming / minimum * 100, 100 - completedWidth);
 
-  document.querySelector('#degree-progress-program').textContent = selected.name;
-  document.querySelector('#degree-progress-catalog').textContent = `${selected.catalogYear} catalog`;
   document.querySelector('#completed-credits').textContent = earned;
   document.querySelector('#planned-credits').textContent = upcoming;
   document.querySelector('#minimum-degree-credits').textContent = minimum;
-  document.querySelector('#degree-completed-segment').style.width = `${completedWidth}%`;
-  document.querySelector('#degree-planned-segment').style.width = `${plannedWidth}%`;
-  document.querySelector('#progress-summary').textContent =
+  completedSegment.style.width = `${completedWidth}%`;
+  plannedSegment.style.width = `${plannedWidth}%`;
+  summary.textContent =
     `${earned} of ${minimum} credits completed (${Math.round(percent)}%) · ${upcoming} more planned`;
-  document.querySelector('#degree-credit-review').hidden =
+  review.hidden =
     [...completed.values(), ...planned.values()].every(applicable);
 }
 

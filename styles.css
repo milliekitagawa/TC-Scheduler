@@ -386,7 +386,12 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 .degree-page-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1.5rem; }
 .degree-program { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem; font-weight: 600; }
 .degree-program select { width: auto; max-width: 100%; }
-.degree-overview { background: var(--accent); color: #fff; border-radius: var(--radius); padding: 1.4rem; }
+.degree-overview { background: var(--accent); color: #fff; border-radius: var(--radius); }
+.degree-overview .section-heading { margin: 0 0 .5rem; }
+.degree-overview h2 { margin: 0; }
+.degree-overview p { margin: 0; }
+.degree-overview .progress-totals { margin: .75rem 0; }
+.degree-overview #progress-summary { margin-top: .45rem; }
 .degree-overview .notice, .degree-overview .optional { color: #e3edf7; max-width: none; }
 .degree-overview a { color: #fff; }
 .degree-overview .progress-totals div { background: rgba(255,255,255,.14); }
@@ -410,6 +415,10 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 .dashboard-panel { padding: 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 .dashboard-panel h2 { margin-bottom: 0; }
 .dashboard-panel .notice { max-width: none; }
+.degree-overview, .degree-requirements.dashboard-panel { padding: 1.05rem 1.4rem; }
+.degree-requirements .section-heading { margin: 0 0 .5rem; }
+.degree-requirements .section-heading h2, .degree-checklist > .notice { margin: 0; }
+#checklist-status:empty { display: none; }
 .progress-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0; }
 .progress-totals div { display: grid; gap: .15rem; padding: .8rem; border-radius: var(--radius); background: var(--accent-surface); }
 .progress-totals strong { font-size: 1.4rem; line-height: 1.2; }
@@ -437,7 +446,14 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
   border-radius: .12rem;
 }
 #degree-progress-program { font-weight: 650; margin-bottom: .15rem; }
-#degree-progress-catalog { margin-top: 0; }
+.degree-progress-placeholder .progress-totals strong,
+.degree-progress-placeholder .degree-credit-legend,
+.degree-progress-placeholder #progress-summary { color: #c4d7ec; }
+#degree-credit-review { max-width: none; }
+@media (width <= 36rem) {
+  .degree-overview #degree-progress-program,
+  .degree-overview #progress-summary { min-block-size: 2lh; }
+}
 .completed-editor { margin-top: 1rem; }
 .completed-editor summary { color: var(--accent); cursor: pointer; font-weight: 600; }
 .progress-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
