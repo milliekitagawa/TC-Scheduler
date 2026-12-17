@@ -649,3 +649,6 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 #sample-academic { justify-self: start; }
 #academic-files { display: grid; gap: .45rem; padding: 0; margin: 0 0 .5rem; list-style: none; }
 #academic-files li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .3rem .6rem; background: #edf2f7; border-radius: var(--radius); overflow-wrap: anywhere; }
+
+/* Allow the Explore introduction to use the available page width. */
+#explore > .notice { max-width: none; }

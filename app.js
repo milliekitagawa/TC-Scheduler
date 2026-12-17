@@ -56,14 +56,7 @@ function updateRequirementOptions() {
   select.replaceChildren(new Option('Any requirement', ''), ...choices.map(key => new Option(requirementFilterOptions[key], key)));
   select.disabled = !program.value;
 }
-function renderRequirementSummary() {
-  const panel = document.querySelector('#program-requirements');
-  panel.hidden = !program.value;
-  document.querySelector('#requirements-summary').innerHTML = program.value ? `
-    <p><strong>All concentrations:</strong> At least 32 points, including MSTU 4000 (1 point); at least 9 foundational points across at least three areas; at least 6 points outside TML; and an integrative project with MSTU 4900 in the final semester.</p>
-    <p><strong>Concentration:</strong></p><ul>${concentrationSummaries[program.value]}</ul>
-    <p>Course choices and advisor-approved alternatives can affect how requirements are met. Check the <a href="${requirementSource}" target="_blank" rel="noopener noreferrer">official 2026–2027 requirements</a> and consult your advisor.</p>` : '';
-}
+function renderRequirementSummary() {}
 const dialog = document.querySelector('#course-dialog');
 const planBookmarks = document.querySelector('#plan-bookmarks');
 const bookmarkStatus = document.querySelector('#bookmark-status');
@@ -340,12 +333,6 @@ function renderCourseCard(course, fromSchedule = false) {
     codeRow.className = 'course-code-row';
     codeRow.append(code);
     const requirements = requirementFor(course);
-    for (const requirement of requirements) {
-      const badge = document.createElement('span');
-      badge.className = 'requirement-badge';
-      badge.textContent = requirement.label;
-      codeRow.append(badge);
-    }
     content.append(codeRow, heading, details, meetings);
     if (requirements.length) {
       const detailsButton = document.createElement('button');
