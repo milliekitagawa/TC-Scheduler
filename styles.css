@@ -350,11 +350,17 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 .degree-overview .progress-totals strong, .degree-overview .progress-totals span { color: #fff; }
 .degree-overview #degree-progress { accent-color: #fff; }
 .degree-requirements, .degree-courses { margin-top: 1.25rem; }
-.degree-checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; align-items: start; }
-.degree-requirement-card { border: 1px solid var(--border); border-radius: var(--radius); background: #f8fafc; padding: 1rem; }
-.degree-requirement-card h3 { font-size: 1.1rem; margin: 0 0 .4rem; }
-.degree-requirement-card h4 { font-size: 1rem; margin: 1.1rem 0 .35rem; }
-.degree-requirement-card p { color: var(--muted); margin: 0 0 .75rem; font-size: .95rem; }
+.degree-checklist { display: grid; gap: .75rem; }
+.degree-requirement-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.degree-requirement-card summary { padding: .85rem 1rem; cursor: pointer; }
+.degree-requirement-description, .degree-requirement-meter { color: var(--muted); font-size: .9rem; }
+.degree-requirement-description { display: block; margin-top: .25rem; }
+.degree-requirement-meter { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .75rem; margin-top: .4rem; }
+.degree-requirement-meter progress { flex: 1 1 8rem; min-width: 0; height: .65rem; accent-color: var(--accent); }
+.degree-requirement-entries { padding: .45rem 1rem; border-top: 1px solid var(--border); }
+.degree-foundation-area + .degree-foundation-area { margin-top: .4rem; padding-top: .5rem; border-top: 1px solid var(--border); }
+.degree-foundation-area h4 { display: inline; margin: 0 .6rem 0 0; font-size: 1rem; }
+.degree-foundation-area > span { color: var(--muted); font-size: .85rem; }
 .degree-check { display: flex; align-items: flex-start; gap: .65rem; padding: .5rem 0; font-size: 1rem; line-height: 1.5; }
 .degree-check input { flex: 0 0 auto; width: 1.15rem; height: 1.15rem; min-height: 0; margin: .2rem 0 0; accent-color: var(--accent); }
 .your-courses-heading { margin-top: 0; }
