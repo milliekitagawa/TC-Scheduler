@@ -699,9 +699,9 @@ for (const button of document.querySelectorAll('[data-page]')) {
     setActiveButton('[data-page]', button);
     document.querySelector('#explore').hidden = state.activePage !== 'explore';
     document.querySelector('#plan').hidden = state.activePage !== 'plan';
-    document.querySelector('#for-you').hidden = state.activePage !== 'for-you';
+    document.querySelector('#my-degree').hidden = state.activePage !== 'my-degree';
     if (state.activePage === 'plan') renderPlanBookmarks();
-    else { renderResults(); if (state.activePage === 'for-you') renderDashboard(); }
+    else { renderResults(); if (state.activePage === 'my-degree') renderDashboard(); }
   });
 }
 
@@ -995,11 +995,87 @@ function readProgressCourses(kind) {
   } catch { return []; }
 }
 const progressCourses = { completed: readProgressCourses('completed'), planned: readProgressCourses('planned') };
+const degreeCourseNames = {
+  'MSTU 4000': 'Core Seminar', 'MSTU 4900': 'Integrative Project Seminar',
+  'MSTU 4016': 'The History of Communication', 'MSTU 4083': 'Instructional Design of Educational Technology',
+  'MSTU 4133': 'Cognition and Computers', 'MSTU 4088': 'Introduction to Learning Sciences and Educational Technology',
+  'MSTU 4005': 'Equity, Ethical, and Social Issues in Educational Technology', 'MSTU 4020': 'Social and Communicative Aspects of the Internet',
+  'MSTU 4504': 'Ethical Issues in Technology Design', 'MSTU 5512': 'AI and Society',
+  'MSTU 4028': 'Technology and Culture', 'MSTU 5002': 'Culture, Media, and Education',
+  'MSTU 4001': 'Technology and School Change', 'MSTU 4050': 'Online Schools and Online Schooling K-12',
+  'MSTU 5003': 'Theory and Programming of Interactive Media I', 'MSTU 5013': 'Theory and Programming of Interactive Media II',
+  'MSTU 5007': 'Development of XR and Games', 'MSTU 4039': 'Game Design Fundamentals',
+  'MSTU 4040': 'Mobile Learning', 'MSTU 5000': 'Virtual, Augmented, Mixed Reality and Games as Learning Tools',
+  'MSTU 5015': 'Research/Programming in Serious Games', 'MSTU 6000': 'Advanced Design of Educational Games',
+};
+function degreeRequirementGroups() {
+  const common = [
+    { title: 'Required courses', description: 'Core Seminar (1 point) and Integrative Project Seminar (0 or 1 point, in your final semester).', category: 'Required course', codes: ['MSTU 4000', 'MSTU 4900'] },
+    { title: 'Foundational knowledge', description: 'At least 9 points across at least three of the four areas below. The listed courses are options; you do not need to take all of them.', category: 'Foundational knowledge', codes: Object.keys(foundationalAreas) },
+  ];
+  const byProgram = {
+    media: [{ title: 'Media, Culture & Society', description: 'MSTU 4016 is required, plus 13 additional points of MSTU courses.', category: 'Required course', codes: ['MSTU 4016'] }],
+    learning: [
+      { title: 'Design of Learning Technologies', description: 'MSTU 4083 is required and also counts toward foundational knowledge; take two programming courses and 10 additional points of MSTU courses.', category: 'Required course', codes: ['MSTU 4083'] },
+      { title: 'Programming', description: 'Two programming courses; the following are examples, not the only possible choices.', category: 'Programming', codes: ['MSTU 5003', 'MSTU 5013'] },
+    ],
+    games: [
+      { title: 'Programming', description: '6 points selected from programming courses; the official page lists these examples and advisor-approved alternatives. Confirm the selection rule with your advisor.', category: 'Programming', codes: programmingExamples },
+      { title: 'Game design & development', description: '9 points from game design and development courses, plus 1–3 additional points of MSTU courses. These are options, not all individually required.', category: 'Game design & development', codes: gameOptions },
+    ],
+  };
+  return [...common, ...byProgram[program.value], { title: 'Breadth', description: 'At least 6 points at Teachers College outside the TML program. Add applicable courses manually below and confirm eligibility with your advisor.', category: 'Outside-program breadth', codes: [] }];
+}
+function renderDegreeChecklist() {
+  const panel = document.querySelector('#degree-checklist');
+  panel.replaceChildren();
+  if (!program.value) { const hint = document.createElement('p'); hint.className = 'notice'; hint.textContent = 'Choose a concentration above to see its requirements.'; panel.append(hint); return; }
+  const completed = new Set(progressCourses.completed.map(item => item.code));
+  for (const group of degreeRequirementGroups()) {
+    const card = document.createElement('section'); card.className = 'degree-requirement-card';
+    const title = document.createElement('h3'); title.textContent = group.title;
+    const description = document.createElement('p'); description.textContent = group.description;
+    card.append(title, description);
+    let lastArea = '';
+    for (const code of group.codes) {
+      if (group.category === 'Foundational knowledge' && foundationalAreas[code] !== lastArea) {
+        lastArea = foundationalAreas[code]; const area = document.createElement('h4'); area.textContent = lastArea; card.append(area);
+      }
+      const label = document.createElement('label'); label.className = 'degree-check';
+      const box = document.createElement('input'); box.type = 'checkbox'; box.checked = completed.has(code);
+      box.setAttribute('aria-label', `Mark ${code} ${degreeCourseNames[code]} as completed`);
+      const text = document.createElement('span'); const courseCode = document.createElement('strong'); courseCode.textContent = code;
+      text.append(courseCode, document.createTextNode(` · ${degreeCourseNames[code]}`));
+      box.addEventListener('change', () => {
+        if (box.checked) {
+          const catalog = state.courses.find(item => item.code.toUpperCase().replace(/\s+/g, ' ').trim() === code);
+          const fixedCredits = code === 'MSTU 4000' ? 1 : code === 'MSTU 4900' ? null : catalog && catalog.credits.min === catalog.credits.max ? catalog.credits.min : null;
+          let credits = fixedCredits;
+          if (credits === null) {
+            const input = window.prompt(`How many credits did you earn for ${code}?`, '');
+            if (input === null || !input.trim() || !Number.isFinite(Number(input)) || Number(input) < 0 || Number(input) > 20) { box.checked = false; document.querySelector('#checklist-status').textContent = 'Enter earned credits between 0 and 20 to add this course.'; return; }
+            credits = Number(input);
+          }
+          progressCourses.completed.push({ code, credits, category: group.category, name: degreeCourseNames[code] });
+        } else {
+          progressCourses.completed = progressCourses.completed.filter(item => item.code !== code);
+        }
+        document.querySelector('#checklist-status').textContent = '';
+        saveProgress('completed'); renderDashboard();
+      });
+      label.append(box, text); card.append(label);
+    }
+    panel.append(card);
+  }
+}
 function saveProgress(kind) {
   try { localStorage.setItem(progressStorageKeys[kind], JSON.stringify(progressCourses[kind])); }
   catch { document.querySelector(`#${kind}-message`).textContent = 'Could not save courses for your next visit.'; }
 }
 function renderDashboard() {
+  const categories = document.querySelector('#degree-categories');
+  const options = program.value ? [...new Set([...degreeRequirementGroups().map(group => group.category), 'Additional MSTU courses'])] : [];
+  categories.replaceChildren(...options.map(value => new Option(value, value)));
   const completedCodes = new Set(progressCourses.completed.map(item => item.code));
   const completed = progressCourses.completed.reduce((sum, item) => sum + item.credits, 0);
   const planned = progressCourses.planned.filter(item => !completedCodes.has(item.code)).reduce((sum, item) => sum + item.credits, 0);
@@ -1008,6 +1084,7 @@ function renderDashboard() {
   document.querySelector('#degree-progress').value = Math.min(completed, 32);
   document.querySelector('#progress-summary').textContent = `${completed} completed credits out of the 32-credit minimum; ${planned} additional credits planned. Credits may not all apply to your degree.`;
   for (const kind of ['completed', 'planned']) renderProgressTable(kind, completedCodes);
+  renderDegreeChecklist();
 }
 function renderProgressTable(kind, completedCodes) {
   const container = document.querySelector(`#${kind}-list`);
