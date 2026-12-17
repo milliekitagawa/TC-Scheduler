@@ -647,8 +647,6 @@ function renderSchedule() {
 
   document.querySelector('#schedule-title').textContent = schedule.name;
   document.querySelector('#schedule-credits').textContent = formatCredits({ min: credits, max: credits });
-  document.querySelector('#schedule-status').textContent = events.length || courses.length
-    ? '' : 'Select bookmarked courses or add a personal commitment.';
   document.querySelector('#unscheduled').hidden = unscheduled.length === 0;
   document.querySelector('#unscheduled-list').replaceChildren(...unscheduled.map(course => renderCourseCard(course, true)));
   renderConflicts(events, unscheduled);
@@ -1305,8 +1303,27 @@ let pendingCourse = null;
 let editingCommitment = null;
 let scheduleMode = 'create';
 
+const scheduleMenu = document.querySelector('#schedule-menu');
+const scheduleMenuTrigger = scheduleMenu.querySelector('summary');
+document.addEventListener('click', event => {
+  if (scheduleMenu.open && !scheduleMenu.contains(event.target)) scheduleMenu.open = false;
+});
+scheduleMenu.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && scheduleMenu.open) {
+    scheduleMenu.open = false;
+    scheduleMenuTrigger.focus();
+  }
+});
+scheduleMenu.addEventListener('click', event => {
+  if (event.target.closest('button')) {
+    scheduleMenu.open = false;
+    scheduleMenuTrigger.focus();
+  }
+}, { capture: true });
+
 function renderScheduleTabs() {
   const tabs = document.querySelector('#schedule-tabs');
+  scheduleMenu.open = false;
   tabs.replaceChildren();
   for (const schedule of state.schedules) {
     const button = document.createElement('button');
@@ -1315,11 +1332,19 @@ function renderScheduleTabs() {
     button.dataset.scheduleId = schedule.id;
     button.setAttribute('aria-pressed', String(schedule === activeSchedule()));
     button.addEventListener('click', () => switchSchedule(schedule.id));
-    tabs.append(button);
+    const tab = document.createElement('div');
+    tab.className = 'schedule-tab';
+    tab.append(button);
+    if (schedule === activeSchedule()) {
+      tab.append(scheduleMenu);
+    }
+    tabs.append(tab);
   }
   const add = document.createElement('button');
   add.type = 'button';
-  add.textContent = 'New schedule';
+  add.className = 'new-schedule-button';
+  add.textContent = '+';
+  add.setAttribute('aria-label', 'New schedule');
   add.addEventListener('click', () => openScheduleEditor('create'));
   tabs.append(add);
   document.querySelector('#delete-schedule').disabled = state.schedules.length === 1;

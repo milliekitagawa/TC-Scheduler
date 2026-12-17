@@ -202,9 +202,8 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 .plan-bookmarks label { display: flex; gap: .55rem; align-items: start; padding: .4rem 0; cursor: pointer; }
 .plan-bookmarks input { margin: .25rem 0 0; min-height: auto; accent-color: var(--accent); }
 .plan-bookmarks strong, .plan-bookmarks small { display: block; }
-.plan-bookmarks small, #schedule-status, #plan-status { color: var(--muted); }
+.plan-bookmarks small, #plan-status { color: var(--muted); }
 #schedule-credits { margin: 0; font-weight: 700; }
-#schedule-status:empty { display: none; }
 .plan-layout .section-heading { margin-bottom: .75rem; }
 
 .calendar-scroll {
@@ -260,7 +259,48 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
   .plan-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
-#schedule-tabs { flex-wrap: wrap; margin-bottom: .75rem; }
+.schedule-title-accessible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.plan-toolbar, .plan-toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.plan-toolbar { justify-content: space-between; margin-bottom: .75rem; }
+.plan-toolbar-actions { margin-inline-start: auto; }
+#schedule-tabs { flex-wrap: wrap; }
+#schedule-tabs .new-schedule-button { background: transparent; font-size: 1.2rem; }
+#add-commitment { font-size: .9rem; color: var(--accent); }
+.schedule-tab:has(> button[aria-pressed="true"]) { background: var(--accent-surface); border-radius: var(--radius); }
+#schedule-tabs .schedule-tab > button[aria-pressed="true"] { background: transparent; border-color: transparent; }
+.schedule-tab { display: inline-flex; align-items: center; max-width: 100%; }
+#schedule-menu { position: relative; flex: none; }
+#schedule-menu summary {
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  min-height: 2.75rem;
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+#schedule-menu summary::-webkit-details-marker { display: none; }
+.schedule-menu-items {
+  position: absolute;
+  z-index: 3;
+  inset-inline-start: 0;
+  top: 100%;
+  min-width: 8rem;
+  display: grid;
+  padding: .25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 6px 16px rgb(0 0 0 / .12);
+}
+.schedule-menu-items button { text-align: start; }
 .schedule-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .75rem; }
 .schedule-actions button { font-size: .9rem; }
 .schedule-conflicts {
@@ -278,6 +318,9 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 .calendar-block.conflict-block small:last-child { color: #743919; font-weight: 700; }
 .planner-form { display: grid; gap: .75rem; }
 .planner-form label { display: grid; gap: .25rem; font-weight: 600; }
+.commitment-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+.commitment-heading h2 { margin: 0; }
+.commitment-close { flex: none; min-width: 2.75rem; border-color: transparent; background: transparent; color: var(--muted); font-size: 1.2rem; }
 .planner-form .schedule-actions { margin: .25rem 0 0; }
 #add-course-error { color: #8a2828; margin: 0; }
 
@@ -681,4 +724,5 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 
 /* Allow the Explore introduction to use the available page width. */
 #explore > .notice,
+#plan > .notice,
 #my-degree > .notice { max-width: none; }

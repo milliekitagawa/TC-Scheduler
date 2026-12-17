@@ -152,6 +152,7 @@
     </section>
     <section id="plan" aria-labelledby="plan-title" hidden>
       <h1 id="plan-title">Plan your schedule</h1>
+      <p class="notice">Select bookmarked courses or add a personal commitment.</p>
       <div class="plan-layout">
         <aside aria-labelledby="plan-bookmark-title">
           <h2 id="plan-bookmark-title" tabindex="-1">Bookmarked courses</h2>
@@ -159,18 +160,23 @@
           <ul id="plan-bookmarks" class="plan-bookmarks"></ul>
         </aside>
         <section aria-labelledby="schedule-title">
-          <div id="schedule-tabs" class="switcher" role="group" aria-label="Schedules"></div>
-          <div class="section-heading">
-            <h2 id="schedule-title" tabindex="-1">Schedule A</h2>
-            <p id="schedule-credits" aria-live="polite">0 credits</p>
+          <h2 id="schedule-title" class="schedule-title-accessible" tabindex="-1">Schedule A</h2>
+          <div class="plan-toolbar">
+            <div id="schedule-tabs" class="switcher" role="group" aria-label="Schedules">
+              <details id="schedule-menu">
+                <summary aria-label="Schedule actions">⋯</summary>
+                <div class="schedule-menu-items">
+                  <button id="rename-schedule" type="button">Rename</button>
+                  <button id="duplicate-schedule" type="button">Duplicate</button>
+                  <button id="delete-schedule" type="button">Delete</button>
+                </div>
+              </details>
+            </div>
+            <div class="plan-toolbar-actions">
+              <p id="schedule-credits" aria-live="polite">0 credits</p>
+              <button id="add-commitment" type="button"><span aria-hidden="true">+</span> Add commitment</button>
+            </div>
           </div>
-          <div class="schedule-actions">
-            <button id="rename-schedule" type="button">Rename</button>
-            <button id="duplicate-schedule" type="button">Duplicate</button>
-            <button id="delete-schedule" type="button">Delete schedule</button>
-            <button id="add-commitment" type="button">Add commitment</button>
-          </div>
-          <p id="schedule-status" role="status">Select bookmarked courses to build your schedule.</p>
           <div id="schedule-conflicts" class="schedule-conflicts" role="status" hidden></div>
           <div class="calendar-scroll" role="region" aria-label="Weekly calendar" tabindex="0">
             <div id="weekly-calendar" class="calendar"></div>
@@ -288,7 +294,10 @@
     </form>
   </dialog>
   <dialog id="commitment-dialog" aria-labelledby="commitment-title">
-    <h2 id="commitment-title"></h2>
+    <div class="commitment-heading">
+      <h2 id="commitment-title"></h2>
+      <button class="commitment-close" type="button" aria-label="Close commitment dialog" data-close="commitment-dialog">×</button>
+    </div>
     <form id="commitment-form" class="planner-form">
       <label>Title <input name="commitmentTitle" required maxlength="80" autofocus></label>
       <label>Day <select name="day"></select></label>
@@ -296,7 +305,6 @@
       <label>End time <input name="end" type="time" required></label>
       <div class="schedule-actions">
         <button type="submit">Save commitment</button>
-        <button type="button" data-close="commitment-dialog">Cancel</button>
         <button id="delete-commitment" type="button" hidden>Delete commitment</button>
       </div>
     </form>
