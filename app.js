@@ -63,6 +63,8 @@ const bookmarkStatus = document.querySelector('#bookmark-status');
 const storageKey = 'coursecompass.bookmarks';
 const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
+const sampleInterestsAndGoals = "I'm interested in educational technology and hope to become an instructional designer.";
+const initialSampleSummary = 'You’re interested in educational technology, and your career goal is to work as an instructional designer.';
 const state = {
   courses: [],
   loaded: false,
@@ -70,9 +72,8 @@ const state = {
   activePage: 'explore',
   recommendations: null,
   preferences: {
-    interests: 'educational technology',
-    career: 'instructional designer',
-    summary: 'You’re interested in educational technology, and your career goal is to work as an instructional designer.',
+    interestsAndGoals: sampleInterestsAndGoals,
+    summary: initialSampleSummary,
     requirements: '',
     progress: '',
     filenames: {},
@@ -797,7 +798,7 @@ document.querySelector('#sample-academic').addEventListener('click', () => {
 });
 
 let reviewSummary;
-let reviewInputs;
+let reviewedInterestsAndGoals;
 
 function renderPreferenceSummary() {
   document.querySelector('#personal-preference-summary').textContent =
@@ -808,17 +809,15 @@ function showPreferenceStep(reviewing) {
   preferencesEdit.hidden = reviewing;
   preferencesReview.hidden = !reviewing;
   preferencesDialog.setAttribute('aria-labelledby', reviewing ? 'preferences-review-title' : 'preferences-title');
-  (reviewing ? preferenceFields.summary : preferenceFields.interests).focus();
+  (reviewing ? preferenceFields.summary : preferenceFields.interestsAndGoals).focus();
 }
 
 editPreferencesButton.addEventListener('click', () => {
   preferencesForm.reset();
   document.querySelector('#preferences-academic').open = false;
-  for (const name of ['interests', 'career']) {
-    preferenceFields[name].value = state.preferences[name];
-  }
+  preferenceFields.interestsAndGoals.value = state.preferences.interestsAndGoals;
   reviewSummary = state.preferences.summary;
-  reviewInputs = [state.preferences.interests, state.preferences.career];
+  reviewedInterestsAndGoals = state.preferences.interestsAndGoals;
   preferenceFields.academicNotes.value = state.preferences.academicNotes || '';
   draftFilenames = Object.values(state.preferences.filenames);
   reviewedAcademic = {
@@ -858,15 +857,11 @@ function splitReviewedProfile(text) {
 }
 
 document.querySelector('#review-preferences').addEventListener('click', () => {
-  const interests = preferenceFields.interests.value.trim();
-  const career = preferenceFields.career.value.trim();
-  if (interests !== reviewInputs[0] || career !== reviewInputs[1]) {
-    const goalText = career.toLowerCase() === 'instructional designer'
-      ? 'Your goal is to work as an instructional designer.'
-      : career && `Your goals and aspirations include ${career}.`;
-    reviewSummary = [interests && `You’re interested in ${interests}.`, goalText].filter(Boolean).join(' ');
+  const interestsAndGoals = preferenceFields.interestsAndGoals.value.trim();
+  if (interestsAndGoals !== reviewedInterestsAndGoals) {
+    reviewSummary = interestsAndGoals;
+    reviewedInterestsAndGoals = interestsAndGoals;
   }
-  reviewInputs = [interests, career];
   const notes = preferenceFields.academicNotes.value.trim();
   const notesChanged = notes !== reviewedAcademic.notes;
   const filesChanged = draftFilenames.join('\n') !== reviewedAcademic.filenames;
@@ -881,8 +876,8 @@ document.querySelector('#review-preferences').addEventListener('click', () => {
   const sampleRequirements = sampleProfileAcademic.split('you still need ')[1];
   const usesSampleAcademic = progress === sampleAcademicInformation.progress &&
     [sampleAcademicInformation.requirements, sampleRequirements].includes(requirements);
-  const usesSampleInterests = normalizeSearch(interests) === 'educational technology' &&
-    normalizeSearch(career) === 'instructional designer';
+  const usesSampleInterests = interestsAndGoals === sampleInterestsAndGoals &&
+    reviewSummary === initialSampleSummary;
   preferenceFields.summary.value = usesSampleAcademic
     ? [usesSampleInterests ? sampleProfileIntro : reviewSummary, sampleProfileAcademic].filter(Boolean).join(' ')
     : [
@@ -910,8 +905,7 @@ preferencesForm.addEventListener('submit', event => event.preventDefault());
 confirmPreferences.addEventListener('click', () => {
   const profile = splitReviewedProfile(preferenceFields.summary.value);
   state.preferences = {
-    interests: preferenceFields.interests.value.trim(),
-    career: preferenceFields.career.value.trim(),
+    interestsAndGoals: preferenceFields.interestsAndGoals.value.trim(),
     ...profile,
     academicNotes: preferenceFields.academicNotes.value.trim(),
     filenames: [...draftFilenames],
@@ -1016,7 +1010,7 @@ function degreeRequirementGroups() {
 function renderDegreeChecklist() {
   const panel = document.querySelector('#degree-checklist');
   panel.replaceChildren();
-  if (!program.value) { const hint = document.createElement('p'); hint.className = 'notice'; hint.textContent = 'Choose a concentration above to see its requirements.'; panel.append(hint); return; }
+  if (!program.value) { const hint = document.createElement('p'); hint.className = 'notice'; hint.textContent = 'Choose a program above to see its requirements.'; panel.append(hint); return; }
   const completed = new Set(progressCourses.completed.map(item => item.code));
   for (const group of degreeRequirementGroups()) {
     const card = document.createElement('section'); card.className = 'degree-requirement-card';

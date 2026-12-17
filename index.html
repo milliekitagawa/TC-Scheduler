@@ -90,8 +90,8 @@
       <p class="notice">Track completed and planned courses in one place.</p>
       <div class="degree-layout">
         <section class="degree-content" aria-labelledby="progress-title">
-        <label class="degree-program" for="personal-program">TML concentration
-          <select id="personal-program"><option value="">Select a concentration</option><option value="media">Media, Culture &amp; Society</option><option value="learning">Design of Learning Technologies</option><option value="games">Design of Games for Learning</option></select>
+        <label class="degree-program" for="personal-program">Choose program
+          <select id="personal-program"><option value="">Select a program</option><option value="media">TML (Media, Culture &amp; Society)</option><option value="learning">TML (Design of Learning Technologies)</option><option value="games">TML (Design of Games for Learning)</option></select>
         </label>
           <div class="degree-overview">
 
@@ -106,7 +106,7 @@
 
         <section class="degree-requirements dashboard-panel" aria-labelledby="degree-requirements-title">
           <div class="section-heading"><h2 id="degree-requirements-title">Degree requirements</h2><a href="https://www.tc.columbia.edu/mathematics-science-and-technology/technology-media-and-learning/degrees--requirements/technology-media-and-learning-ma/" target="_blank" rel="noopener noreferrer">Official requirements ↗</a></div>
-          <p class="notice">Select your concentration to see its 2026–2027 requirements. Check a course only after completing it; options are not all required.</p>
+          <p class="notice">Select your program to see its 2026–2027 requirements. Check a course only after completing it; options are not all required.</p>
           <div id="degree-checklist" class="degree-checklist"></div>
           <p id="checklist-status" role="status" class="notice"></p>
         </section>
@@ -182,8 +182,10 @@
         </div>
         <div class="preferences-steps" aria-hidden="true"><span></span><span></span></div>
         <p>Tell us a little about yourself so we can help you discover courses that align with your interests and aspirations. All fields are optional.</p>
-        <label>Interests <textarea name="interests" rows="2" maxlength="1000"></textarea></label>
-        <label>Goals &amp; aspirations <textarea name="career" rows="2" maxlength="1000"></textarea></label>
+        <div>
+          <label>Interests &amp; goals <textarea name="interestsAndGoals" rows="4" maxlength="2000" aria-describedby="interests-and-goals-help"></textarea></label>
+          <p id="interests-and-goals-help">Consider topics you're curious about, skills you'd like to develop, or your career aspirations.</p>
+        </div>
         <details id="preferences-academic">
           <summary><span>Academic information <span class="notice">Optional</span><small>Add degree requirements or completed courses.</small></span></summary>
           <div class="academic-upload">
