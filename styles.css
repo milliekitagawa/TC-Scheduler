@@ -348,8 +348,24 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 #for-you > .notice { max-width: none; }
 .dashboard-panel { padding: 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 .degree-layout { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
-.degree-program label { display: block; font-weight: 600; }
-.degree-program select { display: block; width: 100%; margin-top: .5rem; }
+.degree-page-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1.5rem; }
+.degree-program { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem; font-weight: 600; }
+.degree-program select { width: auto; max-width: 100%; }
+.degree-overview { background: var(--accent); color: #fff; border-radius: var(--radius); padding: 1.4rem; }
+.degree-overview .notice, .degree-overview .optional { color: #e3edf7; max-width: none; }
+.degree-overview a { color: #fff; }
+.degree-overview .progress-totals div { background: rgba(255,255,255,.14); }
+.degree-overview .progress-totals strong, .degree-overview .progress-totals span { color: #fff; }
+.degree-overview #degree-progress { accent-color: #fff; }
+.degree-requirements, .degree-courses { margin-top: 1.25rem; }
+.degree-checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; align-items: start; }
+.degree-requirement-card { border: 1px solid var(--border); border-radius: var(--radius); background: #f8fafc; padding: 1rem; }
+.degree-requirement-card h3 { font-size: 1.1rem; margin: 0 0 .4rem; }
+.degree-requirement-card h4 { font-size: 1rem; margin: 1.1rem 0 .35rem; }
+.degree-requirement-card p { color: var(--muted); margin: 0 0 .75rem; font-size: .95rem; }
+.degree-check { display: flex; align-items: flex-start; gap: .65rem; padding: .5rem 0; font-size: 1rem; line-height: 1.5; }
+.degree-check input { flex: 0 0 auto; width: 1.15rem; height: 1.15rem; min-height: 0; margin: .2rem 0 0; accent-color: var(--accent); }
+.your-courses-heading { margin-top: 0; }
 .dashboard-panel h2 { margin-bottom: 0; }
 .dashboard-panel .notice { max-width: none; }
 .progress-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0; }

@@ -6,8 +6,8 @@
   <meta name="description" content="An independent Teachers College course planning project.">
   <title>TC CourseCompass</title>
   <link rel="icon" type="image/svg+xml" href="./assets/tc-shield.svg">
-  <link rel="stylesheet" href="./styles.css?v=mydegree1">
-  <script type="module" src="./app.js?v=mydegree1"></script>
+  <link rel="stylesheet" href="./styles.css?v=mydegree6">
+  <script type="module" src="./app.js?v=mydegree3"></script>
 </head>
 <body>
   <header class="site-header">
@@ -97,21 +97,36 @@
       </div>
     </section>
     <section id="my-degree" aria-labelledby="my-degree-title" hidden>
-      <h1 id="my-degree-title">My Degree</h1>
+      <div class="degree-page-heading">
+        <h1 id="my-degree-title">My Degree</h1>
+      </div>
       <p class="notice">Track completed and planned courses in one place.</p>
       <div class="degree-layout">
-        <div class="dashboard-panel degree-program">
-          <label for="personal-program">TML M.A. concentration <span class="optional">(optional)</span></label>
+        <section class="degree-content" aria-labelledby="progress-title">
+        <label class="degree-program" for="personal-program">TML concentration
           <select id="personal-program"><option value="">Select a concentration</option><option value="media">Media, Culture &amp; Society</option><option value="learning">Design of Learning Technologies</option><option value="games">Design of Games for Learning</option></select>
-        </div>
-        <section class="dashboard-panel" aria-labelledby="progress-title">
-          <div class="section-heading"><h2 id="progress-title">Your degree progress</h2><a href="https://www.tc.columbia.edu/mathematics-science-and-technology/technology-media-and-learning/degrees--requirements/technology-media-and-learning-ma/" target="_blank" rel="noopener noreferrer">Official requirements ↗</a></div>
+        </label>
+          <div class="degree-overview">
+
+          <div class="degree-overview-progress">
+          <div class="section-heading"><h2 id="progress-title">Your degree progress</h2></div>
           <p class="notice">Estimated TML M.A. progress for the 2026–2027 catalog. Verify course eligibility and your degree plan with your advisor.</p>
           <div class="progress-totals"><div><strong id="completed-credits">0</strong><span>Completed credits</span></div><div><strong id="planned-credits">0</strong><span>Planned credits</span></div><div><strong>32</strong><span>Minimum degree credits</span></div></div>
           <progress id="degree-progress" max="32" value="0" aria-label="Completed credits toward the 32-credit minimum"></progress>
           <p id="progress-summary" class="notice"></p>
+          </div>
+          </div>
+
+        <section class="degree-requirements dashboard-panel" aria-labelledby="degree-requirements-title">
+          <div class="section-heading"><h2 id="degree-requirements-title">Degree requirements</h2><a href="https://www.tc.columbia.edu/mathematics-science-and-technology/technology-media-and-learning/degrees--requirements/technology-media-and-learning-ma/" target="_blank" rel="noopener noreferrer">Official requirements ↗</a></div>
+          <p class="notice">Select your concentration to see its 2026–2027 requirements. Check a course only after completing it; options are not all required.</p>
+          <div id="degree-checklist" class="degree-checklist"></div>
+          <p id="checklist-status" role="status" class="notice"></p>
+        </section>
+          <section class="degree-courses dashboard-panel" aria-labelledby="your-courses-heading">
+          <h2 id="your-courses-heading" class="your-courses-heading">Your courses</h2>
           <p class="notice">Choose the category for each course and confirm how it applies with your advisor.</p>
-          <datalist id="degree-categories"><option value="Required course"><option value="Foundational knowledge"><option value="Programming"><option value="Game design &amp; development"><option value="Additional MSTU courses"><option value="Outside-program breadth"><option value="Elective"></datalist>
+          <datalist id="degree-categories"></datalist>
           <div class="progress-columns">
             <section aria-labelledby="completed-heading"><h3 id="completed-heading">Completed courses</h3>
               <details class="completed-editor"><summary>Add completed courses</summary><p class="notice">Enter each course and its earned credits. Saved in this browser.</p>
@@ -130,6 +145,7 @@
               <div id="planned-list"></div>
             </section>
           </div>
+          </section>
         </section>
       </div>
     </section>
