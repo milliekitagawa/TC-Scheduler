@@ -329,9 +329,7 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 .optional { font-weight: 400; color: var(--muted); }
 
 .requirement-notice { color: var(--muted); background: var(--accent-surface); border-radius: var(--radius); padding: .65rem .8rem; font-size: .9rem; }
-.course-code-row { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .65rem; }
 .requirement-badge { background: var(--accent-surface); color: var(--accent); border-radius: 1rem; padding: .15rem .6rem; font-size: .75rem; font-weight: 650; }
-.requirement-details { min-height: auto; display: inline-block; padding: .2rem 0; margin-top: .35rem; border: 0; background: transparent; color: var(--accent); text-decoration: underline; font-size: .85rem; text-align: left; }
 
 .program-requirements { padding: .8rem 1rem; margin: .75rem 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
 .program-requirements summary { cursor: pointer; font-weight: 650; }
@@ -402,46 +400,54 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 
 .catalog-sidebar { display: grid; gap: .75rem; min-width: 0; }
 .personalization-panel {
+  --personalization-text-offset: 1.4rem;
+  container-type: inline-size;
   display: grid;
-  gap: .45rem;
-  padding: .85rem;
+  gap: .25rem;
+  padding: .55rem .85rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
 }
-.personalization-panel { --personalization-text-offset: 1.4rem; }
 .personalization-panel h2 { display: flex; align-items: baseline; font-size: 1.05rem; margin: 0; }
 .personalization-sparkle { flex: 0 0 var(--personalization-text-offset); }
-.personalization-toolbar { padding-inline-start: var(--personalization-text-offset); }
-.personalization-panel p { color: var(--muted); font-size: .85rem; margin: 0 0 .15rem; }
+.personalization-panel p { color: var(--muted); font-size: .85rem; margin: 0; }
 .catalog-results .personalization-panel {
   margin-bottom: .65rem;
   background: var(--accent-surface);
 }
-.personalization-toolbar {
+.personalization-heading-label, .personalization-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: .5rem;
 }
+.personalization-actions { flex: none; margin-inline-start: auto; }
+.personalization-toolbar {
+  position: relative;
+  margin-inline-start: var(--personalization-text-offset);
+}
+#personal-preference-summary {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+#personalization-intro[aria-hidden="true"] { visibility: hidden; }
 #edit-preferences {
-  flex: none;
-  margin-inline-start: auto;
-  padding: .2rem;
+  min-height: 2rem;
+  padding: .2rem .55rem;
   border: 0;
+  font-size: .85rem;
   background: transparent;
   color: #254c74;
 }
-.personalization-panel:has(#personalization-toggle[hidden]) {
-  padding-block: .55rem;
-  row-gap: .25rem;
-}
 .personalization-panel:has(#personalization-toggle[hidden]) #edit-preferences {
-  min-height: 2rem;
-  padding: .2rem .55rem;
-  font-size: .85rem;
   background: #254c74;
   color: white;
+}
+@container (width < 25rem) {
+  .personalization-panel .personalization-heading { flex-direction: column; align-items: stretch; }
 }
 .catalog-result-heading {
   display: flex;
@@ -510,7 +516,6 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 #preferences-form fieldset label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: .45rem; }
 #preferences-form input[type="file"] { width: 100%; min-width: 0; }
 .document-label { display: inline-flex; align-items: center; gap: .35rem; }
-#personal-preference-summary { color: var(--ink); }
 #preferences-form input[type="checkbox"] { min-height: auto; accent-color: var(--accent); }
 
 @media (max-width: 42rem) {
@@ -592,10 +597,6 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 }
 
 .catalog-results .personalization-heading { justify-content: flex-start; }
-
-@media (width <= 32rem) {
-  .catalog-results .personalization-heading { flex-wrap: wrap; }
-}
 
 #preferences-dialog {
   width: min(42rem, calc(100% - 2rem));

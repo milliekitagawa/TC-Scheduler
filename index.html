@@ -54,22 +54,27 @@
         <div class="catalog-results">
           <section class="personalization-panel" aria-labelledby="personalization-title">
             <div class="personalization-heading">
-              <h2 id="personalization-title"><span class="personalization-sparkle" aria-hidden="true">✦</span>Personalize results</h2>
-              <details class="personalization-info">
-                <summary aria-label="About personalization">ⓘ</summary>
-                <p>Applies to the entire catalog. Narrow results with filters.</p>
-              </details>
-              <button id="edit-preferences" type="button" aria-haspopup="dialog">Set preferences</button>
-              <input id="personalization-toggle" type="checkbox" role="switch" aria-labelledby="personalization-title" hidden disabled>
+              <div class="personalization-heading-label">
+                <h2 id="personalization-title"><span class="personalization-sparkle" aria-hidden="true">✦</span>Personalize results</h2>
+                <details class="personalization-info">
+                  <summary aria-label="About personalization">ⓘ</summary>
+                  <p>Applies to the entire catalog. Narrow results with filters.</p>
+                </details>
+              </div>
+              <div class="personalization-actions">
+                <button id="edit-preferences" type="button" aria-haspopup="dialog">Set preferences</button>
+                <input id="personalization-toggle" type="checkbox" role="switch" aria-labelledby="personalization-title" hidden disabled>
+              </div>
             </div>
             <div class="personalization-toolbar">
-              <p id="personal-preference-summary">Share your interests and goals to receive AI-powered course recommendations tailored to your academic and professional aspirations.</p>
+              <p id="personalization-intro">Share your interests and goals to receive AI-powered course recommendations tailored to your academic and professional aspirations.</p>
+              <p id="personal-preference-summary" hidden></p>
             </div>
             <span id="personalization-mode" class="sr-only" role="status"></span>
           </section>
           <div class="catalog-result-heading">
             <p id="catalog-status" role="status" tabindex="-1">Loading Spring 2027 listings…</p>
-            <p id="personalized-status" hidden></p>
+            <p id="personalized-status" hidden>No recommended courses match your current search and filters.</p>
           </div>
           <div id="course-results-scroll" role="region" aria-label="Course cards" tabindex="0">
             <ul id="course-list" class="course-list"></ul>
@@ -189,7 +194,6 @@
         <details id="preferences-academic">
           <summary><span>Academic information <span class="notice">Optional</span><small>Add degree requirements or completed courses.</small></span></summary>
           <div class="academic-upload">
-            <p>Share your degree requirements, completed courses, or other academic needs.</p>
             <div class="academic-composer">
               <textarea name="academicNotes" aria-label="Academic information" rows="3" maxlength="8000" placeholder="Enter or paste your academic information here…"></textarea>
               <input type="file" name="academicFiles" accept=".pdf,.docx,.txt,image/*" multiple hidden>
@@ -234,6 +238,10 @@
   <dialog id="course-dialog" aria-labelledby="course-title">
     <form method="dialog" class="dialog-actions"><button autofocus>Close</button></form>
     <h2 id="course-title"></h2>
+    <div id="course-requirement-notice" class="requirement-notice" hidden>
+      <div></div>
+      <a target="_blank" rel="noopener noreferrer">Official TC requirements (2026–2027)</a>
+    </div>
     <dl id="course-facts"></dl>
     <h3>Description</h3>
     <p id="course-description"></p>

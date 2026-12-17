@@ -265,6 +265,18 @@ function showCourseDetails(course, fromSchedule = false) {
     facts.splice(4, 0, ['Selected credits', activeSchedule().courses[course.id]]);
   }
 
+  const requirements = !fromSchedule && state.activePage === 'explore' && program.value
+    ? requirementFor(course)
+    : [];
+  const requirementNotice = document.querySelector('#course-requirement-notice');
+  requirementNotice.hidden = requirements.length === 0;
+  requirementNotice.querySelector('a').href = requirementSource;
+  requirementNotice.querySelector('div').replaceChildren(...requirements.map(requirement => {
+    const line = document.createElement('p');
+    line.textContent = requirement.detail;
+    return line;
+  }));
+
   const factList = document.querySelector('#course-facts');
   factList.replaceChildren();
   for (const [label, value] of facts) {
@@ -329,37 +341,7 @@ function renderCourseCard(course, fromSchedule = false) {
     details.textContent = `Selected: ${formatCredits({ min: credits, max: credits })}`;
   }
 
-  if (!fromSchedule && state.activePage === 'explore' && program.value) {
-    const codeRow = document.createElement('div');
-    codeRow.className = 'course-code-row';
-    codeRow.append(code);
-    const requirements = requirementFor(course);
-    content.append(codeRow, heading, details, meetings);
-    if (requirements.length) {
-      const detailsButton = document.createElement('button');
-      detailsButton.type = 'button';
-      detailsButton.className = 'requirement-details';
-      detailsButton.textContent = 'See requirement details';
-      detailsButton.setAttribute('aria-label', `See requirement details for ${course.title}`);
-      detailsButton.addEventListener('click', () => {
-        showCourseDetails(course);
-        const message = document.createElement('div');
-        message.className = 'requirement-notice';
-        for (const requirement of requirements) {
-          const line = document.createElement('p');
-          line.textContent = requirement.detail;
-          message.append(line);
-        }
-        const source = document.createElement('a');
-        source.href = requirementSource; source.target = '_blank'; source.rel = 'noopener noreferrer';
-        source.textContent = 'Official TC requirements (2026–2027)';
-        message.append(source);
-        document.querySelector('#course-facts').before(message);
-        dialog.addEventListener('close', () => message.remove(), { once: true });
-      });
-      content.append(detailsButton);
-    }
-  } else content.append(code, heading, details, meetings);
+  content.append(code, heading, details, meetings);
   item.append(content);
   if (!fromSchedule) {
     const button = createBookmarkButton(course);
@@ -408,8 +390,7 @@ function renderResults() {
   }));
   const shown = courses.some(course => recommendations.has(course.id));
   const label = document.querySelector('#personalized-status');
-  label.hidden = state.recommendations === null || courses.length === 0;
-  label.textContent = shown ? 'Sorted by relevance' : 'No recommended courses match your current search and filters.';
+  label.hidden = state.recommendations === null || courses.length === 0 || shown;
   status.textContent = courses.length === 1 ? '1 course section' : `${courses.length} course sections`;
   if (pageCount > 1) {
     status.textContent = `Showing ${start + 1}–${start + page.length} of ${courses.length} course sections`;
@@ -801,8 +782,10 @@ let reviewSummary;
 let reviewedInterestsAndGoals;
 
 function renderPreferenceSummary() {
-  document.querySelector('#personal-preference-summary').textContent =
-    state.preferences.summary || 'Based on your confirmed academic information.';
+  const summary = document.querySelector('#personal-preference-summary');
+  summary.textContent = state.preferences.summary || 'Based on your confirmed academic information.';
+  summary.hidden = false;
+  document.querySelector('#personalization-intro').setAttribute('aria-hidden', 'true');
 }
 
 function showPreferenceStep(reviewing) {
