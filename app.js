@@ -421,7 +421,7 @@ function renderResults() {
   const shown = courses.some(course => recommendations.has(course.id));
   const label = document.querySelector('#personalized-status');
   label.hidden = state.recommendations === null || courses.length === 0;
-  label.textContent = shown ? 'Personalized order · Sample recommendations' : 'No recommended courses match your current search and filters.';
+  label.textContent = shown ? 'Sorted by relevance' : 'No recommended courses match your current search and filters.';
   status.textContent = courses.length === 1 ? '1 course section' : `${courses.length} course sections`;
   if (pageCount > 1) {
     status.textContent = `Showing ${start + 1}–${start + page.length} of ${courses.length} course sections`;
@@ -720,54 +720,101 @@ document.querySelector('#clear-filters').addEventListener('click', () => {
   resetCatalogPage();
 });
 
-const personalizationButton = document.querySelector('#apply-personalization');
+const personalizationToggle = document.querySelector('#personalization-toggle');
 const personalizationMode = document.querySelector('#personalization-mode');
-const preferenceSaveStatus = document.querySelector('#preference-save-status');
+const editPreferencesButton = document.querySelector('#edit-preferences');
 
-personalizationButton.addEventListener('click', () => {
-  state.recommendations = state.recommendations === null
-    ? mockRecommendations(state.preferences)
-    : null;
-  const active = state.recommendations !== null;
-  personalizationButton.textContent = active ? 'Turn off' : 'Apply';
+function setPersonalization(active) {
+  state.recommendations = active ? mockRecommendations(state.preferences) : null;
+  personalizationToggle.checked = active;
   personalizationMode.textContent = active ? 'Active' : 'Inactive';
   personalizationMode.classList.toggle('is-active', active);
-  preferenceSaveStatus.hidden = true;
   resetCatalogPage();
+}
+
+personalizationToggle.addEventListener('change', () => {
+  setPersonalization(personalizationToggle.checked);
 });
 
 const preferencesDialog = document.querySelector('#preferences-dialog');
 const preferencesForm = document.querySelector('#preferences-form');
 const preferenceFields = preferencesForm.elements;
+const confirmPreferences = document.querySelector('#confirm-preferences');
+
+function updateConfirmPreferences() {
+  confirmPreferences.disabled = !preferenceFields.summary.value.trim();
+}
+
+preferencesForm.addEventListener('input', updateConfirmPreferences);
 const preferencesEdit = document.querySelector('#preferences-edit');
 const preferencesReview = document.querySelector('#preferences-review');
-const documentFields = [
-  { file: 'requirementsFile', remove: 'removeRequirementsFile' },
-  { file: 'progressFile', remove: 'removeProgressFile' },
-];
 const sampleAcademicInformation = {
   requirements: 'MSTU 4083 — Instructional Design of Educational Technology',
   progress: 'MSTU 4000 — Core Seminar · completed',
 };
+const sampleProfileIntro = 'You’re interested in educational technology and aspire to become an instructional designer.';
+const sampleProfileAcademic = 'Having completed your Core Seminar, you still need foundational knowledge courses, MSTU 4083, two programming courses, additional MSTU electives, breadth coursework, and an integrative project.';
+const academicComposer = document.querySelector('.academic-composer');
+const academicDrop = document.querySelector('#academic-drop');
+const academicAttachments = document.querySelector('#academic-attachments');
+const academicFiles = document.querySelector('#academic-files');
+let draftFilenames = [];
+let reviewedAcademic;
+
+function renderAcademicFiles() {
+  academicDrop.hidden = draftFilenames.length > 0;
+  academicAttachments.hidden = draftFilenames.length === 0;
+  preferenceFields.academicNotes.placeholder = draftFilenames.length
+    ? 'Enter or paste additional academic information…'
+    : 'Enter or paste your academic information here…';
+  academicFiles.replaceChildren(...draftFilenames.map(name => {
+    const row = document.createElement('li');
+    const filename = document.createElement('span');
+    filename.textContent = name;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', `Remove ${name}`);
+    remove.addEventListener('click', () => {
+      draftFilenames = draftFilenames.filter(filename => filename !== name);
+      renderAcademicFiles();
+      (draftFilenames.length ? academicAttachments : academicDrop).querySelector('button').focus();
+    });
+    row.append(filename, remove);
+    return row;
+  }));
+}
+
+function addAcademicFiles(files) {
+  draftFilenames = [...new Set([...draftFilenames, ...Array.from(files, file => file.name)])];
+  renderAcademicFiles();
+}
+
+for (const button of academicComposer.querySelectorAll('[data-browse-academic]')) {
+  button.addEventListener('click', () => preferenceFields.academicFiles.click());
+}
+preferenceFields.academicFiles.addEventListener('change', () => {
+  addAcademicFiles(preferenceFields.academicFiles.files);
+  preferenceFields.academicFiles.value = '';
+});
+academicComposer.addEventListener('dragover', event => {
+  if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+});
+academicComposer.addEventListener('drop', event => {
+  if (!event.dataTransfer.files.length) return;
+  event.preventDefault();
+  addAcademicFiles(event.dataTransfer.files);
+});
+document.querySelector('#sample-academic').addEventListener('click', () => {
+  addAcademicFiles([{ name: 'degree-requirements.pdf' }, { name: 'academic-progress.pdf' }]);
+});
+
 let reviewSummary;
 let reviewInputs;
 
 function renderPreferenceSummary() {
-  const { summary, requirements, progress, filenames } = state.preferences;
   document.querySelector('#personal-preference-summary').textContent =
-    summary || 'Add an interest or goal to personalize recommendations.';
-  const items = [
-    requirements && '✓ Degree requirements added',
-    progress && '✓ Academic progress added',
-    ...Object.values(filenames).map(name => `Selected file: ${name}`),
-  ].filter(Boolean);
-  const list = document.querySelector('#personal-documents');
-  list.hidden = items.length === 0;
-  list.replaceChildren(...items.map(text => {
-    const item = document.createElement('li');
-    item.textContent = text;
-    return item;
-  }));
+    state.preferences.summary || 'Based on your confirmed academic information.';
 }
 
 function showPreferenceStep(reviewing) {
@@ -777,19 +824,23 @@ function showPreferenceStep(reviewing) {
   (reviewing ? preferenceFields.summary : preferenceFields.interests).focus();
 }
 
-document.querySelector('#edit-preferences').addEventListener('click', () => {
+editPreferencesButton.addEventListener('click', () => {
   preferencesForm.reset();
-  for (const name of ['interests', 'career', 'requirements', 'progress']) {
+  document.querySelector('#preferences-academic').open = false;
+  for (const name of ['interests', 'career']) {
     preferenceFields[name].value = state.preferences[name];
   }
   reviewSummary = state.preferences.summary;
   reviewInputs = [state.preferences.interests, state.preferences.career];
-  for (const { file, remove } of documentFields) {
-    const filename = state.preferences.filenames[file];
-    const label = preferenceFields[remove].closest('label');
-    label.hidden = !filename;
-    label.querySelector('span').textContent = filename ? `Remove ${filename}` : '';
-  }
+  preferenceFields.academicNotes.value = state.preferences.academicNotes || '';
+  draftFilenames = Object.values(state.preferences.filenames);
+  reviewedAcademic = {
+    notes: preferenceFields.academicNotes.value,
+    filenames: draftFilenames.join('\n'),
+    requirements: state.preferences.requirements,
+    progress: state.preferences.progress,
+  };
+  renderAcademicFiles();
   preferencesEdit.hidden = false;
   preferencesReview.hidden = true;
   preferencesDialog.setAttribute('aria-labelledby', 'preferences-title');
@@ -797,11 +848,26 @@ document.querySelector('#edit-preferences').addEventListener('click', () => {
   showPreferenceStep(false);
 });
 
-for (const button of preferencesForm.querySelectorAll('[data-sample]')) {
-  button.addEventListener('click', () => {
-    const key = button.dataset.sample;
-    preferenceFields[key].value = sampleAcademicInformation[key];
-  });
+// Keep edits to the visible profile as the source of confirmed academic data.
+function splitReviewedProfile(text) {
+  const sampleAcademic = text.trim().match(/(?:^|\s)Having completed your Core Seminar, you still need (.+)$/s);
+  if (sampleAcademic) {
+    return {
+      summary: text.trim().slice(0, sampleAcademic.index).trim(),
+      requirements: sampleAcademic[1],
+      progress: sampleAcademicInformation.progress,
+    };
+  }
+  const [summary, ...sections] = text.trim().split(/(?:^|\n\n)(Academic information|Completed courses)\n/);
+  return {
+    summary: summary.trim(),
+    requirements: sections.includes('Academic information')
+      ? sections[sections.indexOf('Academic information') + 1].trim()
+      : '',
+    progress: sections.includes('Completed courses')
+      ? sections[sections.indexOf('Completed courses') + 1].trim()
+      : '',
+  };
 }
 
 document.querySelector('#review-preferences').addEventListener('click', () => {
@@ -814,44 +880,63 @@ document.querySelector('#review-preferences').addEventListener('click', () => {
     reviewSummary = [interests && `You’re interested in ${interests}.`, goalText].filter(Boolean).join(' ');
   }
   reviewInputs = [interests, career];
-  preferenceFields.summary.value = reviewSummary;
-  preferenceFields.reviewRequirements.value = preferenceFields.requirements.value;
-  preferenceFields.reviewProgress.value = preferenceFields.progress.value;
+  const notes = preferenceFields.academicNotes.value.trim();
+  const notesChanged = notes !== reviewedAcademic.notes;
+  const filesChanged = draftFilenames.join('\n') !== reviewedAcademic.filenames;
+  const mockProgress = draftFilenames.some(name => /progress|transcript|audit|completed/i.test(name));
+  const mockRequirements = draftFilenames.some(name => !/progress|transcript|audit|completed/i.test(name));
+  const requirements = notesChanged || filesChanged
+    ? [notes, mockRequirements && sampleAcademicInformation.requirements].filter(Boolean).join('\n')
+    : reviewedAcademic.requirements;
+  const progress = filesChanged
+    ? (mockProgress ? sampleAcademicInformation.progress : '')
+    : reviewedAcademic.progress;
+  const sampleRequirements = sampleProfileAcademic.split('you still need ')[1];
+  const usesSampleAcademic = progress === sampleAcademicInformation.progress &&
+    [sampleAcademicInformation.requirements, sampleRequirements].includes(requirements);
+  const usesSampleInterests = normalizeSearch(interests) === 'educational technology' &&
+    normalizeSearch(career) === 'instructional designer';
+  preferenceFields.summary.value = usesSampleAcademic
+    ? [usesSampleInterests ? sampleProfileIntro : reviewSummary, sampleProfileAcademic].filter(Boolean).join(' ')
+    : [
+    reviewSummary,
+    requirements && `Academic information\n${requirements}`,
+    progress && `Completed courses\n${progress}`,
+  ].filter(Boolean).join('\n\n');
+  updateConfirmPreferences();
   showPreferenceStep(true);
 });
 
 document.querySelector('#back-to-preferences').addEventListener('click', () => {
-  reviewSummary = preferenceFields.summary.value;
-  preferenceFields.requirements.value = preferenceFields.reviewRequirements.value;
-  preferenceFields.progress.value = preferenceFields.reviewProgress.value;
+  const { summary, requirements, progress } = splitReviewedProfile(preferenceFields.summary.value);
+  reviewSummary = summary;
+  reviewedAcademic = {
+    notes: preferenceFields.academicNotes.value.trim(),
+    filenames: draftFilenames.join('\n'),
+    requirements,
+    progress,
+  };
   showPreferenceStep(false);
 });
 
 preferencesForm.addEventListener('submit', event => event.preventDefault());
-document.querySelector('#confirm-preferences').addEventListener('click', () => {
-  const filenames = { ...state.preferences.filenames };
-  for (const { file, remove } of documentFields) {
-    const selectedFile = preferenceFields[file].files[0];
-    if (selectedFile) filenames[file] = selectedFile.name;
-    else if (preferenceFields[remove].checked) delete filenames[file];
-  }
+confirmPreferences.addEventListener('click', () => {
+  const profile = splitReviewedProfile(preferenceFields.summary.value);
   state.preferences = {
     interests: preferenceFields.interests.value.trim(),
     career: preferenceFields.career.value.trim(),
-    summary: preferenceFields.summary.value.trim(),
-    requirements: preferenceFields.reviewRequirements.value.trim(),
-    progress: preferenceFields.reviewProgress.value.trim(),
-    filenames,
+    ...profile,
+    academicNotes: preferenceFields.academicNotes.value.trim(),
+    filenames: [...draftFilenames],
   };
   renderPreferenceSummary();
   preferencesDialog.close();
-  preferenceSaveStatus.textContent = state.recommendations === null
-    ? 'Preferences saved. Select Apply to use them.'
-    : 'Preferences saved. Turn off and apply again to use them.';
-  preferenceSaveStatus.hidden = false;
+  personalizationToggle.disabled = false;
+  personalizationToggle.hidden = false;
+  editPreferencesButton.textContent = 'Edit preferences';
+  setPersonalization(true);
 });
 
-renderPreferenceSummary();
 
 function mockRecommendations(preferences) {
   const summary = normalizeSearch(preferences.summary);

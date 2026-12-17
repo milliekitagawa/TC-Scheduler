@@ -37,21 +37,6 @@
       <details class="program-requirements" id="program-requirements" hidden><summary>View degree requirements</summary><div id="requirements-summary"></div></details>
       <div id="catalog" class="catalog-layout">
         <div class="catalog-sidebar">
-          <section class="personalization-panel" aria-labelledby="personalization-title">
-            <div class="personalization-heading">
-              <h2 id="personalization-title">✦ Personalization</h2>
-              <details class="personalization-info">
-                <summary aria-label="About personalization">ⓘ</summary>
-                <p>Applies to the entire catalog. Narrow results with filters.</p>
-              </details>
-            </div>
-            <p id="personalization-mode" role="status">Inactive</p>
-            <p id="personal-preference-summary"></p>
-            <ul id="personal-documents" aria-label="Confirmed academic information" aria-live="polite" hidden></ul>
-            <button id="edit-preferences" type="button" aria-haspopup="dialog">Edit preferences</button>
-            <button id="apply-personalization" type="button">Apply</button>
-            <p id="preference-save-status" role="status" hidden></p>
-          </section>
           <form id="filters" class="filters" aria-labelledby="filters-title">
             <h2 id="filters-title">Filters</h2>
             <label for="search">Search courses</label>
@@ -68,8 +53,25 @@
           </form>
         </div>
         <div class="catalog-results">
-          <p id="personalized-status" hidden></p>
-          <p id="catalog-status" role="status" tabindex="-1">Loading Spring 2027 listings…</p>
+          <section class="personalization-panel" aria-labelledby="personalization-title">
+            <div class="personalization-heading">
+              <h2 id="personalization-title"><span class="personalization-sparkle" aria-hidden="true">✦</span>Personalize results</h2>
+              <details class="personalization-info">
+                <summary aria-label="About personalization">ⓘ</summary>
+                <p>Applies to the entire catalog. Narrow results with filters.</p>
+              </details>
+              <button id="edit-preferences" type="button" aria-haspopup="dialog">Set preferences</button>
+              <input id="personalization-toggle" type="checkbox" role="switch" aria-labelledby="personalization-title" hidden disabled>
+            </div>
+            <div class="personalization-toolbar">
+              <p id="personal-preference-summary">Share your interests and goals to receive AI-powered course recommendations tailored to your academic and professional aspirations.</p>
+            </div>
+            <span id="personalization-mode" class="sr-only" role="status"></span>
+          </section>
+          <div class="catalog-result-heading">
+            <p id="catalog-status" role="status" tabindex="-1">Loading Spring 2027 listings…</p>
+            <p id="personalized-status" hidden></p>
+          </div>
           <div id="course-results-scroll" role="region" aria-label="Course cards" tabindex="0">
             <ul id="course-list" class="course-list"></ul>
           </div>
@@ -155,39 +157,56 @@
   <dialog id="preferences-dialog" aria-labelledby="preferences-title">
     <form id="preferences-form">
       <section id="preferences-edit" class="planner-form">
-        <div class="preferences-heading"><h2 id="preferences-title">Edit preferences</h2><span>1 of 2</span></div>
-        <p>Personalize recommendations using your interests, goals, and academic information. All fields are optional.</p>
+        <div class="preferences-heading">
+          <h2 id="preferences-title">Set your preferences</h2>
+          <span>1 of 2</span>
+          <button class="preferences-close" type="button" aria-label="Close preferences" data-close="preferences-dialog">×</button>
+        </div>
+        <div class="preferences-steps" aria-hidden="true"><span></span><span></span></div>
+        <p>Tell us a little about yourself so we can help you discover courses that align with your interests and aspirations. All fields are optional.</p>
         <label>Interests <textarea name="interests" rows="2" maxlength="1000"></textarea></label>
         <label>Goals &amp; aspirations <textarea name="career" rows="2" maxlength="1000"></textarea></label>
-        <fieldset>
-          <legend>Academic information</legend>
-          <p class="notice">This demo saves filenames and uses sample extraction. You can also enter information directly.</p>
-          <label>Degree requirements <textarea name="requirements" rows="2" maxlength="4000"></textarea></label>
-          <label>Upload degree requirements <input type="file" name="requirementsFile" accept=".pdf,.docx,.txt,image/*"></label>
-          <label hidden><input type="checkbox" name="removeRequirementsFile"> <span></span></label>
-          <button type="button" data-sample="requirements">Try sample degree document</button>
-          <label>Academic progress <textarea name="progress" rows="2" maxlength="4000"></textarea></label>
-          <label>Upload academic progress <input type="file" name="progressFile" accept=".pdf,.docx,.txt,image/*"></label>
-          <label hidden><input type="checkbox" name="removeProgressFile"> <span></span></label>
-          <button type="button" data-sample="progress">Try sample progress document</button>
-        </fieldset>
+        <details id="preferences-academic">
+          <summary><span>Academic information <span class="notice">Optional</span><small>Add degree requirements or completed courses.</small></span></summary>
+          <div class="academic-upload">
+            <p>Share your degree requirements, completed courses, or other academic needs.</p>
+            <div class="academic-composer">
+              <textarea name="academicNotes" aria-label="Academic information" rows="3" maxlength="8000" placeholder="Enter or paste your academic information here…"></textarea>
+              <input type="file" name="academicFiles" accept=".pdf,.docx,.txt,image/*" multiple hidden>
+              <div id="academic-drop">
+                <span aria-hidden="true">⇧</span>
+                <div>Drag and drop documents or <button type="button" data-browse-academic>browse files</button></div>
+                <p>Degree requirements, transcripts, or progress reports</p>
+              </div>
+              <div id="academic-attachments" hidden>
+                <ul id="academic-files"></ul>
+                <button type="button" data-browse-academic>Add more documents</button>
+              </div>
+            </div>
+            <button type="button" id="sample-academic">Try sample academic information</button>
+            <p class="notice">Demo: Document uploads use sample extraction.</p>
+          </div>
+        </details>
         <div class="schedule-actions">
           <button type="button" data-close="preferences-dialog">Cancel</button>
           <button id="review-preferences" type="button">Review preferences →</button>
         </div>
       </section>
       <section id="preferences-review" class="planner-form" hidden>
-        <div class="preferences-heading"><h2 id="preferences-review-title">Review your preferences</h2><span>2 of 2</span></div>
-        <label>✦ Mock-generated summary <textarea name="summary" rows="3" maxlength="2200"></textarea></label>
-        <fieldset>
-          <legend>Review academic information</legend>
-          <label>Degree requirements <textarea name="reviewRequirements" rows="2" maxlength="4000"></textarea></label>
-          <label>Completed courses <textarea name="reviewProgress" rows="2" maxlength="4000"></textarea></label>
-        </fieldset>
-        <p>Your confirmed preferences will be used when you select Apply.</p>
+        <div class="preferences-heading">
+          <h2 id="preferences-review-title">Review your profile</h2>
+          <span>2 of 2</span>
+          <button class="preferences-close" type="button" aria-label="Close preferences" data-close="preferences-dialog">×</button>
+        </div>
+        <div class="preferences-steps" aria-hidden="true"><span></span><span></span></div>
+        <p>Does this sound like you? Review and adjust your profile before we personalize your course recommendations.</p>
+        <div class="preferences-profile">
+          <label>✦ Your personalized profile <textarea name="summary" rows="6"></textarea></label>
+          <p>Review and edit any details here. For this demo, uploaded documents use sample information.</p>
+        </div>
         <div class="schedule-actions">
-          <button id="back-to-preferences" type="button">Back</button>
-          <button id="confirm-preferences" type="button">Confirm &amp; save</button>
+          <button id="back-to-preferences" type="button">← Back</button>
+          <button id="confirm-preferences" type="button">Save &amp; apply</button>
         </div>
       </section>
     </form>
