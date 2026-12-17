@@ -658,4 +658,5 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 #academic-files li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .3rem .6rem; background: #edf2f7; border-radius: var(--radius); overflow-wrap: anywhere; }
 
 /* Allow the Explore introduction to use the available page width. */
-#explore > .notice { max-width: none; }
+#explore > .notice,
+#my-degree > .notice { max-width: none; }
