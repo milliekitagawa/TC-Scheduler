@@ -1,4 +1,4 @@
-# TC CourseCompass
+# TC Scheduler
 
 ## Run the local preview
 
