@@ -1085,9 +1085,21 @@ function renderDegreeChecklist() {
       box.setAttribute('aria-label', `Mark ${code} ${degreeCourseNames[code]} as completed`);
       const text = document.createElement('span'); const courseCode = document.createElement('strong'); courseCode.textContent = code;
       text.append(courseCode, document.createTextNode(` · ${degreeCourseNames[code]}`));
+      const sections = state.courses.filter(item => item.code.toUpperCase().replace(/\s+/g, ' ').trim() === code);
+      const earned = completed.get(code)?.credits;
+      const credits = earned != null ? { min: earned, max: earned }
+        : code === 'MSTU 4000' ? { min: 1, max: 1 }
+        : code === 'MSTU 4900' ? { min: 0, max: 1 }
+        : sections.length ? {
+          min: Math.min(...sections.map(section => section.credits.min)),
+          max: Math.max(...sections.map(section => section.credits.max)),
+        } : null;
+      const creditLabel = document.createElement('span');
+      creditLabel.className = 'degree-check-credits';
+      creditLabel.textContent = credits ? formatCredits(credits) : 'Credits unavailable';
       box.addEventListener('change', () => {
         if (box.checked) {
-          const catalog = state.courses.find(item => item.code.toUpperCase().replace(/\s+/g, ' ').trim() === code);
+          const catalog = sections[0];
           const fixedCredits = code === 'MSTU 4000' ? 1 : code === 'MSTU 4900' ? null : catalog && catalog.credits.min === catalog.credits.max ? catalog.credits.min : null;
           let credits = fixedCredits;
           if (credits === null) {
@@ -1102,12 +1114,12 @@ function renderDegreeChecklist() {
         document.querySelector('#checklist-status').textContent = '';
         saveProgress('completed'); renderDashboard();
       });
-      label.append(box, text);
+      label.append(box, text, creditLabel);
       (areaSections.get(area) || entries).append(label);
     }
     for (const entry of matches.filter(item => !group.codes.includes(item.code))) {
       const line = document.createElement('p');
-      line.textContent = `${entry.code} · ${entry.credits} credits`;
+      line.textContent = `${entry.code} · ${formatCredits({ min: entry.credits, max: entry.credits })}`;
       entries.append(line);
     }
     if (!entries.childElementCount) {
