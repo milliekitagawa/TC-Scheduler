@@ -401,6 +401,28 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 .preference-row label { flex: 1 1 12rem; }
 .preference-row select { display: block; margin-top: .25rem; }
 .recommend-button, #apply-requirements { justify-self: start; }
+
+/* Subtle feedback keeps the existing layout and controls in place. */
+@media (prefers-reduced-motion: no-preference) {
+  main.container > section:not([hidden]) { animation: page-enter .24s ease-out; }
+  button { transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease; }
+  .switcher button, .bookmark-button, .add-course-button, .recommend-button,
+  #apply-requirements, .schedule-actions button, .completed-fields button {
+    transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+  .switcher button:active, .bookmark-button:active, .add-course-button:active,
+  .recommend-button:active, #apply-requirements:active, .schedule-actions button:active,
+  .completed-fields button:active { transform: scale(.98); }
+  .course-card { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  details[open] > :not(summary) { animation: detail-enter .2s ease-out; }
+  #degree-progress::-webkit-progress-value { transition: width .35s ease; }
+  #degree-progress::-moz-progress-bar { transition: width .35s ease; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .course-card:hover { transform: translateY(-3px); border-color: #a9bfd6; box-shadow: 0 7px 18px rgb(23 53 86 / .10); }
+}
+@keyframes page-enter { from { opacity: .3; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes detail-enter { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
 #requirements-result { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
 #requirements-result label { display: block; font-weight: 600; }
 #requirements-result button { margin-top: .5rem; }
