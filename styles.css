@@ -348,7 +348,6 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 .degree-overview a { color: #fff; }
 .degree-overview .progress-totals div { background: rgba(255,255,255,.14); }
 .degree-overview .progress-totals strong, .degree-overview .progress-totals span { color: #fff; }
-.degree-overview #degree-progress { accent-color: #fff; }
 .degree-requirements, .degree-courses { margin-top: 1.25rem; }
 .degree-checklist { display: grid; gap: .75rem; }
 .degree-requirement-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
@@ -371,7 +370,30 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 .progress-totals div { display: grid; gap: .15rem; padding: .8rem; border-radius: var(--radius); background: var(--accent-surface); }
 .progress-totals strong { font-size: 1.4rem; line-height: 1.2; }
 .progress-totals span { color: var(--muted); font-size: .85rem; }
-#degree-progress { width: 100%; accent-color: var(--accent); }
+.degree-overview {
+  --degree-completed: #f2f8ff;
+  --degree-planned: #90b7dd;
+}
+.degree-credit-track {
+  display: flex;
+  height: .55rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / .2);
+}
+#degree-completed-segment, .degree-credit-legend span:first-child::before { background: var(--degree-completed); }
+#degree-planned-segment, .degree-credit-legend span:last-child::before { background: var(--degree-planned); }
+.degree-credit-legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .45rem; font-size: .85rem; }
+.degree-credit-legend span::before {
+  content: "";
+  display: inline-block;
+  width: .65rem;
+  height: .65rem;
+  margin-inline-end: .35rem;
+  border-radius: .12rem;
+}
+#degree-progress-program { font-weight: 650; margin-bottom: .15rem; }
+#degree-progress-catalog { margin-top: 0; }
 .completed-editor { margin-top: 1rem; }
 .completed-editor summary { color: var(--accent); cursor: pointer; font-weight: 600; }
 .progress-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }

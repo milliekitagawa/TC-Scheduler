@@ -96,18 +96,28 @@
       <div class="degree-layout">
         <section class="degree-content" aria-labelledby="progress-title">
         <label class="degree-program" for="personal-program">Choose program
-          <select id="personal-program"><option value="">Select a program</option><option value="media">M.A. TML (Media, Culture &amp; Society)</option><option value="learning">M.A. TML (Design of Learning Technologies)</option><option value="games">M.A. TML (Design of Games for Learning)</option></select>
+          <select id="personal-program"><option value="">Select a program</option></select>
         </label>
-          <div class="degree-overview">
-
-          <div class="degree-overview-progress">
-          <div class="section-heading"><h2 id="progress-title">Your degree progress</h2></div>
-          <p class="notice">Estimated TML M.A. progress for the 2026–2027 catalog. Verify course eligibility and your degree plan with your advisor.</p>
-          <div class="progress-totals"><div><strong id="completed-credits">0</strong><span>Completed credits</span></div><div><strong id="planned-credits">0</strong><span>Planned credits</span></div><div><strong>32</strong><span>Minimum degree credits</span></div></div>
-          <progress id="degree-progress" max="32" value="0" aria-label="Completed credits toward the 32-credit minimum"></progress>
-          <p id="progress-summary" class="notice"></p>
-          </div>
-          </div>
+          <section class="degree-overview" aria-labelledby="progress-title">
+            <div class="section-heading"><h2 id="progress-title">Your degree progress</h2></div>
+            <p id="degree-progress-empty" class="notice">Select a program to see your degree progress.</p>
+            <div id="degree-progress-content" hidden>
+              <p id="degree-progress-program"></p>
+              <p id="degree-progress-catalog" class="notice"></p>
+              <div class="progress-totals">
+                <div><strong id="completed-credits"></strong><span>Completed credits</span></div>
+                <div><strong id="planned-credits"></strong><span>Additional planned credits</span></div>
+                <div><strong id="minimum-degree-credits"></strong><span>Minimum degree credits</span></div>
+              </div>
+              <div class="degree-credit-track" aria-hidden="true">
+                <span id="degree-completed-segment"></span>
+                <span id="degree-planned-segment"></span>
+              </div>
+              <div class="degree-credit-legend" aria-hidden="true"><span>Completed</span><span>Planned</span></div>
+              <p id="progress-summary" class="notice" role="status"></p>
+              <p id="degree-credit-review" class="notice" hidden>Courses outside the selected requirements are excluded from this estimate. Confirm their eligibility with your advisor.</p>
+            </div>
+          </section>
 
         <section class="degree-requirements dashboard-panel" aria-labelledby="degree-requirements-title">
           <div class="section-heading"><h2 id="degree-requirements-title">Degree requirements</h2><a href="https://www.tc.columbia.edu/mathematics-science-and-technology/technology-media-and-learning/degrees--requirements/technology-media-and-learning-ma/" target="_blank" rel="noopener noreferrer">Official requirements ↗</a></div>

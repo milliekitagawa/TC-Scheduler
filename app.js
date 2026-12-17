@@ -972,6 +972,24 @@ const degreeCourseNames = {
   'MSTU 4040': 'Mobile Learning', 'MSTU 5000': 'Virtual, Augmented, Mixed Reality and Games as Learning Tools',
   'MSTU 5015': 'Research/Programming in Serious Games', 'MSTU 6000': 'Advanced Design of Educational Games',
 };
+const tmlMaCatalog = {
+  degreeType: 'M.A.',
+  catalogYear: '2026–2027',
+  minimumCredits: 32,
+};
+const degreePrograms = {
+  media: { ...tmlMaCatalog, name: 'M.A. TML (Media, Culture & Society)' },
+  learning: { ...tmlMaCatalog, name: 'M.A. TML (Design of Learning Technologies)' },
+  games: { ...tmlMaCatalog, name: 'M.A. TML (Design of Games for Learning)' },
+};
+
+function matchesDegreeRequirement(item, group, listedCodes) {
+  return group.codes.includes(item.code) ||
+    (group.acceptsCategory && item.category?.toLowerCase() === group.category.toLowerCase() &&
+      !listedCodes.has(item.code) &&
+      (group.category !== 'Additional MSTU courses' || item.code.startsWith('MSTU ')));
+}
+
 function degreeRequirementGroups() {
   const common = [
     { title: 'Required courses', description: 'Core Seminar (1 point) and Integrative Project Seminar (0 or 1 point). Complete your integrative project in the final semester while taking MSTU 4900.', target: 2, unit: 'courses', category: 'Required course', codes: ['MSTU 4000', 'MSTU 4900'] },
@@ -1013,11 +1031,7 @@ function renderDegreeChecklist() {
   const groups = degreeRequirementGroups();
   const listedCodes = new Set(groups.flatMap(group => group.codes));
   for (const group of groups) {
-    const matches = [...completed.values()].filter(item =>
-      group.codes.includes(item.code) ||
-      (group.acceptsCategory && item.category?.toLowerCase() === group.category.toLowerCase() &&
-        !listedCodes.has(item.code) &&
-        (group.category !== 'Additional MSTU courses' || item.code.startsWith('MSTU '))));
+    const matches = [...completed.values()].filter(item => matchesDegreeRequirement(item, group, listedCodes));
     const areas = new Set(matches.map(item => foundationalAreas[item.code])).size;
     const amount = group.unit === 'credits'
       ? matches.reduce((sum, item) => sum + item.credits, 0)
@@ -1113,17 +1127,46 @@ function saveProgress(kind) {
   try { localStorage.setItem(progressStorageKeys[kind], JSON.stringify(progressCourses[kind])); }
   catch { document.querySelector(`#${kind}-message`).textContent = 'Could not save courses for your next visit.'; }
 }
+function renderDegreeProgress() {
+  const selected = degreePrograms[program.value];
+  document.querySelector('#degree-progress-empty').hidden = Boolean(selected);
+  document.querySelector('#degree-progress-content').hidden = !selected;
+  if (!selected) return;
+
+  const groups = degreeRequirementGroups();
+  const listedCodes = new Set(groups.flatMap(group => group.codes));
+  const completed = new Map(progressCourses.completed.map(item => [item.code, item]));
+  const planned = new Map(progressCourses.planned
+    .filter(item => !completed.has(item.code)).map(item => [item.code, item]));
+  const applicable = item => groups.some(group => matchesDegreeRequirement(item, group, listedCodes));
+  const totalCredits = entries => [...entries.values()]
+    .filter(applicable).reduce((sum, item) => sum + item.credits, 0);
+  const earned = totalCredits(completed);
+  const upcoming = totalCredits(planned);
+  const minimum = selected.minimumCredits;
+  const percent = earned / minimum * 100;
+  const completedWidth = Math.min(percent, 100);
+  const plannedWidth = Math.min(upcoming / minimum * 100, 100 - completedWidth);
+
+  document.querySelector('#degree-progress-program').textContent = selected.name;
+  document.querySelector('#degree-progress-catalog').textContent = `${selected.catalogYear} catalog`;
+  document.querySelector('#completed-credits').textContent = earned;
+  document.querySelector('#planned-credits').textContent = upcoming;
+  document.querySelector('#minimum-degree-credits').textContent = minimum;
+  document.querySelector('#degree-completed-segment').style.width = `${completedWidth}%`;
+  document.querySelector('#degree-planned-segment').style.width = `${plannedWidth}%`;
+  document.querySelector('#progress-summary').textContent =
+    `${earned} of ${minimum} credits completed (${Math.round(percent)}%) · ${upcoming} more planned`;
+  document.querySelector('#degree-credit-review').hidden =
+    [...completed.values(), ...planned.values()].every(applicable);
+}
+
 function renderDashboard() {
   const categories = document.querySelector('#degree-categories');
   const options = program.value ? [...new Set([...degreeRequirementGroups().map(group => group.category), 'Additional MSTU courses'])] : [];
   categories.replaceChildren(...options.map(value => new Option(value, value)));
   const completedCodes = new Set(progressCourses.completed.map(item => item.code));
-  const completed = progressCourses.completed.reduce((sum, item) => sum + item.credits, 0);
-  const planned = progressCourses.planned.filter(item => !completedCodes.has(item.code)).reduce((sum, item) => sum + item.credits, 0);
-  document.querySelector('#completed-credits').textContent = completed;
-  document.querySelector('#planned-credits').textContent = planned;
-  document.querySelector('#degree-progress').value = Math.min(completed, 32);
-  document.querySelector('#progress-summary').textContent = `${completed} completed credits out of the 32-credit minimum; ${planned} additional credits planned. Credits may not all apply to your degree.`;
+  renderDegreeProgress();
   for (const kind of ['completed', 'planned']) renderProgressTable(kind, completedCodes);
   renderDegreeChecklist();
 }
@@ -1149,7 +1192,10 @@ function renderProgressTable(kind, completedCodes) {
     const categoryCell = document.createElement('td');
     const category = document.createElement('input'); category.type = 'text'; category.setAttribute('list', 'degree-categories');
     category.setAttribute('aria-label', `Category for ${code} (${kind})`); category.placeholder = 'Choose category'; category.value = entry.category || '';
-    category.addEventListener('change', () => { entry.category = category.value.trim(); saveProgress(kind); if (kind === 'completed') renderDegreeChecklist(); });
+    category.addEventListener('change', () => { entry.category = category.value.trim();
+      saveProgress(kind);
+      renderDegreeProgress();
+      if (kind === 'completed') renderDegreeChecklist(); });
     categoryCell.append(category); row.append(categoryCell);
     const courseCell = document.createElement('td'); courseCell.textContent = `${code}${entry.name || course?.title ? ` · ${entry.name || course.title}` : ''}`;
     if (kind === 'planned' && completedCodes.has(code)) { const note = document.createElement('small'); note.textContent = 'Already counted as completed'; courseCell.append(note); }
@@ -1178,7 +1224,13 @@ for (const kind of ['completed', 'planned']) {
     codeInput.value = ''; categoryInput.value = ''; nameInput.value = ''; renderDashboard();
   });
 }
-document.querySelector('#personal-program').addEventListener('change', event => { program.value = event.target.value; program.dispatchEvent(new Event('change')); });
+const degreeProgramField = document.querySelector('#personal-program');
+degreeProgramField.append(...Object.entries(degreePrograms).map(([id, degree]) => new Option(degree.name, id)));
+degreeProgramField.value = program.value;
+degreeProgramField.addEventListener('change', () => {
+  program.value = degreeProgramField.value;
+  program.dispatchEvent(new Event('change'));
+});
 
 async function initialize() {
   try {
