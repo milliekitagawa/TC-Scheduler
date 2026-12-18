@@ -743,3 +743,27 @@ button:disabled { color: var(--muted); background: var(--page); cursor: default;
 #explore > .notice,
 #plan > .notice,
 #my-degree > .notice { max-width: none; }
+
+
+/* Soft navigation and interaction feedback using the existing palette. */
+.switcher { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: .8rem; padding: .25rem; }
+.switcher::before { content: ''; position: absolute; left: var(--indicator-left, .25rem); top: var(--indicator-top, .25rem); width: var(--indicator-width, 0px); height: var(--indicator-height, 0px); background: var(--accent-surface); border-radius: var(--radius); pointer-events: none; opacity: 0; }
+.switcher.has-indicator::before { opacity: 1; }
+.switcher button { position: relative; z-index: 1; background: transparent; border-color: transparent; }
+.switcher.has-indicator button[aria-pressed="true"] { background: transparent; border-color: transparent; }
+.switcher button:not([aria-pressed="true"]):hover { background: var(--page); }
+@media (max-width: 27rem) { .header-content { gap: .65rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  .switcher::before { transition: left .24s ease, top .24s ease, width .24s ease, height .24s ease; }
+  main.container > section:not([hidden]) { animation: page-enter .24s ease-out; }
+  button { transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease; }
+  .switcher button, .bookmark-button, .schedule-actions button, .completed-fields button { transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+  .switcher button:active, .bookmark-button:active, .schedule-actions button:active, .completed-fields button:active { transform: scale(.98); }
+  .course-card { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  details[open] > :not(summary) { animation: detail-enter .2s ease-out; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .course-card:hover { transform: translateY(-3px); border-color: #a9bfd6; box-shadow: 0 7px 18px rgb(23 53 86 / .10); }
+}
+@keyframes page-enter { from { opacity: .3; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes detail-enter { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }

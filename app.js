@@ -660,10 +660,24 @@ function setActiveButton(selector, active) {
   }
 }
 
+const pageSwitcher = document.querySelector('.switcher');
+function updatePageIndicator() {
+  const active = pageSwitcher.querySelector('[data-page][aria-pressed="true"]');
+  if (!active) return;
+  pageSwitcher.style.setProperty('--indicator-left', `${active.offsetLeft}px`);
+  pageSwitcher.style.setProperty('--indicator-width', `${active.offsetWidth}px`);
+  pageSwitcher.style.setProperty('--indicator-top', `${active.offsetTop}px`);
+  pageSwitcher.style.setProperty('--indicator-height', `${active.offsetHeight}px`);
+  pageSwitcher.classList.add('has-indicator');
+}
+updatePageIndicator();
+window.addEventListener('resize', updatePageIndicator);
+
 for (const button of document.querySelectorAll('[data-page]')) {
   button.addEventListener('click', () => {
     state.activePage = button.dataset.page;
     setActiveButton('[data-page]', button);
+    updatePageIndicator();
     document.querySelector('#explore').hidden = state.activePage !== 'explore';
     document.querySelector('#plan').hidden = state.activePage !== 'plan';
     document.querySelector('#my-degree').hidden = state.activePage !== 'my-degree';
@@ -982,6 +996,9 @@ const degreePrograms = {
 };
 
 function matchesDegreeRequirement(item, group, listedCodes) {
+  if (['Additional MSTU courses', 'Outside-program breadth'].includes(group.category)) {
+    return item.category?.trim().toLowerCase() === group.category.toLowerCase();
+  }
   return group.codes.includes(item.code) ||
     (group.acceptsCategory && item.category?.toLowerCase() === group.category.toLowerCase() &&
       !listedCodes.has(item.code) &&
@@ -1029,7 +1046,10 @@ function renderDegreeChecklist() {
   const groups = degreeRequirementGroups();
   const listedCodes = new Set(groups.flatMap(group => group.codes));
   for (const group of groups) {
-    const matches = [...completed.values()].filter(item => matchesDegreeRequirement(item, group, listedCodes));
+    const assignedCompleted = [...completed.values()].filter(item => matchesDegreeRequirement(item, group, listedCodes));
+    const matches = group.category === 'Additional MSTU courses' ? assignedCompleted.filter(item => item.code.startsWith('MSTU ')) : assignedCompleted;
+    const isOpenCategory = ['Additional MSTU courses', 'Outside-program breadth'].includes(group.category);
+    const plannedMatches = isOpenCategory ? progressCourses.planned.filter(item => !completed.has(item.code) && matchesDegreeRequirement(item, group, listedCodes)) : [];
     const areas = new Set(matches.map(item => foundationalAreas[item.code])).size;
     const amount = group.unit === 'credits'
       ? matches.reduce((sum, item) => sum + item.credits, 0)
@@ -1056,7 +1076,8 @@ function renderDegreeChecklist() {
     const gamesAdditional = program.value === 'games' && group.category === 'Additional MSTU courses';
     status.textContent = `${amount} of ${gamesAdditional ? '1–3' : group.target} ${group.unit}`
       + (group.minAreas ? ` · ${areas} areas (${group.minAreas} required)` : '')
-      + (complete ? (gamesAdditional ? ' · Minimum met' : ' · Complete') : '');
+      + (complete ? (gamesAdditional ? ' · Minimum met' : ' · Complete') : '')
+      + (isOpenCategory ? ` · ${plannedMatches.filter(item => group.category !== 'Additional MSTU courses' || item.code.startsWith('MSTU ')).reduce((sum, item) => sum + item.credits, 0)} credits planned` : '');
     progress.setAttribute('aria-valuetext', status.textContent);
     meter.append(progress, status);
     summary.append(title, description, meter);
@@ -1117,13 +1138,30 @@ function renderDegreeChecklist() {
       label.append(box, text, creditLabel);
       (areaSections.get(area) || entries).append(label);
     }
-    for (const entry of matches.filter(item => !group.codes.includes(item.code))) {
-      const line = document.createElement('p');
-      line.textContent = `${entry.code} · ${formatCredits({ min: entry.credits, max: entry.credits })}`;
-      entries.append(line);
+    if (isOpenCategory) {
+      for (const [kind, items] of [['Completed', assignedCompleted], ['Planned', plannedMatches]]) {
+        for (const entry of items) {
+          const line = document.createElement('p');
+          const catalog = state.courses.find(course => course.code.toUpperCase().replace(/\s+/g, ' ').trim() === entry.code);
+          const name = entry.name || catalog?.title || '';
+          line.textContent = `${entry.code}${name ? ` · ${name}` : ''} · ${formatCredits({ min: entry.credits, max: entry.credits })} · ${kind}`;
+          entries.append(line);
+          if (group.category === 'Additional MSTU courses' && !entry.code.startsWith('MSTU ')) {
+            const note = document.createElement('p');
+            note.textContent = 'This course is not an MSTU course and is not counted here. Confirm its eligibility with your advisor.';
+            entries.append(note);
+          }
+        }
+      }
+    } else {
+      for (const entry of matches.filter(item => !group.codes.includes(item.code))) {
+        const line = document.createElement('p');
+        line.textContent = `${entry.code} · ${formatCredits({ min: entry.credits, max: entry.credits })}`;
+        entries.append(line);
+      }
     }
     if (!entries.childElementCount) {
-      entries.textContent = 'No completed courses assigned to this category.';
+      entries.textContent = isOpenCategory ? 'No completed or planned courses assigned to this category.' : 'No completed courses assigned to this category.';
     }
     card.append(entries);
     panel.append(card);
@@ -1216,7 +1254,7 @@ function renderProgressTable(kind, completedCodes) {
     category.addEventListener('change', () => { entry.category = category.value.trim();
       saveProgress(kind);
       renderDegreeProgress();
-      if (kind === 'completed') renderDegreeChecklist(); });
+      renderDegreeChecklist(); });
     categoryCell.append(category); row.append(categoryCell);
     const courseCell = document.createElement('td'); courseCell.textContent = `${code}${entry.name || course?.title ? ` · ${entry.name || course.title}` : ''}`;
     if (kind === 'planned' && completedCodes.has(code)) { const note = document.createElement('small'); note.textContent = 'Already counted as completed'; courseCell.append(note); }
