@@ -6,8 +6,8 @@
   <meta name="description" content="An independent Teachers College course planning project.">
   <title>TC Scheduler</title>
   <link rel="icon" type="image/svg+xml" href="./assets/tc-shield.svg">
-  <link rel="stylesheet" href="./styles.css?v=coherent-motion">
-  <script type="module" src="./app.js?v=clear-filter-fix"></script>
+  <link rel="stylesheet" href="./styles.css?v=progress-animation-fix">
+  <script type="module" src="./app.js?v=progress-animation-fix"></script>
 </head>
 <body>
   <header class="site-header">
@@ -130,16 +130,16 @@
           <div class="progress-columns">
             <section aria-labelledby="completed-heading"><h3 id="completed-heading">Completed courses</h3>
               <details class="completed-editor"><summary>Add completed courses</summary><p class="notice">Enter each course and its earned credits. Saved in this browser.</p>
-                <div class="course-entry-panel"><div class="completed-fields"><label>Category<input id="completed-category" list="degree-categories" placeholder="Choose or type a category"></label><label>Course code<input id="completed-code" placeholder="MSTU 4000"></label><label>Course name <span class="optional">(optional)</span><input id="completed-name" placeholder="Course title"></label><label>Credits<input id="completed-credit-input" type="number" min="0" max="20" step="0.5" value="3"></label><button id="add-completed" type="button">Add completed course</button></div>
-                <p id="completed-message" role="status"></p>
+                <div class="course-entry-panel"><div class="completed-fields"><div class="category-field"><label for="completed-category">Category</label><div class="category-input-wrap"><input id="completed-category" type="text" placeholder="Choose or type a category" autocomplete="off"><button type="button" class="category-toggle" aria-label="Show completed course categories" aria-expanded="false" aria-controls="completed-category-options">▾</button><div id="completed-category-options" class="category-options" hidden></div></div></div><label>Course code<input id="completed-code" placeholder="MSTU 4000"></label><label>Course name<input id="completed-name" placeholder="Course title"></label><label>Credits<input id="completed-credit-input" type="number" min="0" max="20" step="0.5" placeholder="Enter credits"></label><button id="add-completed" type="button">Add completed course</button></div>
+                <p id="completed-lookup" class="notice" role="status"></p><p id="completed-message" role="status"></p>
                 </div>
               </details>
               <div id="completed-list"></div>
             </section>
             <section aria-labelledby="planned-heading"><h3 id="planned-heading">Planned courses</h3>
               <details class="completed-editor"><summary>Add planned courses</summary><p class="notice">Enter courses you plan to take. Saved in this browser.</p>
-                <div class="course-entry-panel"><div class="completed-fields"><label>Category<input id="planned-category" list="degree-categories" placeholder="Choose or type a category"></label><label>Course code<input id="planned-code" placeholder="MSTU 4083"></label><label>Course name <span class="optional">(optional)</span><input id="planned-name" placeholder="Course title"></label><label>Credits<input id="planned-credit-input" type="number" min="0" max="20" step="0.5" value="3"></label><button id="add-planned" type="button">Add planned course</button></div>
-                <p id="planned-message" role="status"></p>
+                <div class="course-entry-panel"><div class="completed-fields"><div class="category-field"><label for="planned-category">Category</label><div class="category-input-wrap"><input id="planned-category" type="text" placeholder="Choose or type a category" autocomplete="off"><button type="button" class="category-toggle" aria-label="Show planned course categories" aria-expanded="false" aria-controls="planned-category-options">▾</button><div id="planned-category-options" class="category-options" hidden></div></div></div><label>Course code<input id="planned-code" placeholder="MSTU 4083"></label><label>Course name<input id="planned-name" placeholder="Course title"></label><label>Credits<input id="planned-credit-input" type="number" min="0" max="20" step="0.5" placeholder="Enter credits"></label><button id="add-planned" type="button">Add planned course</button></div>
+                <p id="planned-lookup" class="notice" role="status"></p><p id="planned-message" role="status"></p>
                 </div>
               </details>
               <div id="planned-list"></div>

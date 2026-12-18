@@ -984,6 +984,7 @@ const degreeCourseNames = {
   'MSTU 4040': 'Mobile Learning', 'MSTU 5000': 'Virtual, Augmented, Mixed Reality and Games as Learning Tools',
   'MSTU 5015': 'Research/Programming in Serious Games', 'MSTU 6000': 'Advanced Design of Educational Games',
 };
+const degreeFixedCredits = { 'MSTU 4000': 1, 'MSTU 4005': 3, 'MSTU 4050': 3, 'MSTU 5003': 3, 'MSTU 5013': 3 };
 const tmlMaCatalog = {
   degreeType: 'M.A.',
   catalogYear: '2026–2027',
@@ -1036,6 +1037,7 @@ function degreeRequirementGroups() {
 
 function renderDegreeChecklist() {
   const panel = document.querySelector('#degree-checklist');
+  const previousProgress = new Map([...panel.querySelectorAll('.degree-requirement-card')].map(card => [card.dataset.requirement, Number(card.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow'))]));
   const openGroups = new Set([...panel.querySelectorAll('details[open]')].map(card => card.dataset.requirement));
   const focused = document.activeElement;
   const focusedGroup = panel.contains(focused) ? focused.closest('details')?.dataset.requirement : null;
@@ -1068,10 +1070,21 @@ function renderDegreeChecklist() {
     description.textContent = group.description;
     const meter = document.createElement('span');
     meter.className = 'degree-requirement-meter';
-    const progress = document.createElement('progress');
-    progress.max = group.target;
-    progress.value = Math.min(amount, group.target);
+    const progress = document.createElement('span');
+    progress.className = 'requirement-progress';
+    progress.setAttribute('role', 'progressbar');
     progress.setAttribute('aria-label', group.title);
+    progress.setAttribute('aria-valuemin', '0');
+    progress.setAttribute('aria-valuemax', String(group.target));
+    const nextValue = Math.min(amount, group.target);
+    progress.setAttribute('aria-valuenow', String(nextValue));
+    const fill = document.createElement('span');
+    fill.className = 'requirement-progress-fill';
+    const previousValue = previousProgress.get(group.title);
+    const initialValue = previousValue == null || !Number.isFinite(previousValue) ? nextValue : Math.min(previousValue, group.target);
+    fill.style.width = `${initialValue / group.target * 100}%`;
+    progress.append(fill);
+    if (previousValue != null && previousValue !== nextValue) requestAnimationFrame(() => requestAnimationFrame(() => { if (fill.isConnected) fill.style.width = `${nextValue / group.target * 100}%`; }));
     const status = document.createElement('span');
     const gamesAdditional = program.value === 'games' && group.category === 'Additional MSTU courses';
     status.textContent = `${amount} of ${gamesAdditional ? '1–3' : group.target} ${group.unit}`
@@ -1093,10 +1106,7 @@ function renderDegreeChecklist() {
         section.className = 'degree-foundation-area';
         const heading = document.createElement('h4');
         heading.textContent = area;
-        const status = document.createElement('span');
-        status.textContent = matches.some(item => foundationalAreas[item.code] === area)
-          ? 'Represented' : 'Not yet represented';
-        section.append(heading, status);
+        section.append(heading);
         entries.append(section);
         areaSections.set(area, section);
       }
@@ -1109,7 +1119,7 @@ function renderDegreeChecklist() {
       const sections = state.courses.filter(item => item.code.toUpperCase().replace(/\s+/g, ' ').trim() === code);
       const earned = completed.get(code)?.credits;
       const credits = earned != null ? { min: earned, max: earned }
-        : code === 'MSTU 4000' ? { min: 1, max: 1 }
+        : degreeFixedCredits[code] != null ? { min: degreeFixedCredits[code], max: degreeFixedCredits[code] }
         : code === 'MSTU 4900' ? { min: 0, max: 1 }
         : sections.length ? {
           min: Math.min(...sections.map(section => section.credits.min)),
@@ -1121,7 +1131,7 @@ function renderDegreeChecklist() {
       box.addEventListener('change', () => {
         if (box.checked) {
           const catalog = sections[0];
-          const fixedCredits = code === 'MSTU 4000' ? 1 : code === 'MSTU 4900' ? null : catalog && catalog.credits.min === catalog.credits.max ? catalog.credits.min : null;
+          const fixedCredits = degreeFixedCredits[code] ?? (code === 'MSTU 4900' ? null : catalog && catalog.credits.min === catalog.credits.max ? catalog.credits.min : null);
           let credits = fixedCredits;
           if (credits === null) {
             const input = window.prompt(`How many credits did you earn for ${code}?`, '');
@@ -1220,10 +1230,63 @@ function renderDegreeProgress() {
     [...completed.values(), ...planned.values()].every(applicable);
 }
 
+function updateCategoryPickers(options) {
+  for (const kind of ['completed', 'planned']) {
+    const menu = document.querySelector(`#${kind}-category-options`);
+    const field = document.querySelector(`#${kind}-category`);
+    const toggle = document.querySelector(`.category-toggle[aria-controls="${kind}-category-options"]`);
+    menu.replaceChildren();
+    if (!options.length) {
+      const hint = document.createElement('p');
+      hint.textContent = 'Select a program to see suggested categories, or type your own.';
+      menu.append(hint);
+    }
+    for (const option of options) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = option;
+      button.addEventListener('click', () => {
+        field.value = option;
+        menu.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+        field.focus();
+      });
+      menu.append(button);
+    }
+  }
+}
+for (const toggle of document.querySelectorAll('.category-toggle')) {
+  const menu = document.getElementById(toggle.getAttribute('aria-controls'));
+  toggle.addEventListener('click', () => {
+    const willOpen = menu.hidden;
+    for (const other of document.querySelectorAll('.category-toggle')) {
+      document.getElementById(other.getAttribute('aria-controls')).hidden = true;
+      other.setAttribute('aria-expanded', 'false');
+    }
+    menu.hidden = !willOpen;
+    toggle.setAttribute('aria-expanded', String(willOpen));
+  });
+}
+document.addEventListener('click', event => {
+  if (event.target.closest('.category-input-wrap')) return;
+  for (const toggle of document.querySelectorAll('.category-toggle')) {
+    document.getElementById(toggle.getAttribute('aria-controls')).hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  for (const toggle of document.querySelectorAll('.category-toggle')) {
+    const menu = document.getElementById(toggle.getAttribute('aria-controls'));
+    if (!menu.hidden) { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
+  }
+});
+
 function renderDashboard() {
   const categories = document.querySelector('#degree-categories');
   const options = program.value ? [...new Set([...degreeRequirementGroups().map(group => group.category), 'Additional MSTU courses'])] : [];
   categories.replaceChildren(...options.map(value => new Option(value, value)));
+  updateCategoryPickers(options);
   const completedCodes = new Set(progressCourses.completed.map(item => item.code));
   renderDegreeProgress();
   for (const kind of ['completed', 'planned']) renderProgressTable(kind, completedCodes);
@@ -1267,20 +1330,69 @@ function renderProgressTable(kind, completedCodes) {
   }
   table.append(body); scroll.append(table); container.append(scroll);
 }
+function normalizeCourseCode(value) {
+  return value.toUpperCase().trim().replace(/\s+/g, ' ').replace(/^([A-Z&]{2,6})\s*(\d{4}[A-Z]?)$/, '$1 $2');
+}
 for (const kind of ['completed', 'planned']) {
+  const codeField = document.querySelector(`#${kind}-code`);
+  const nameField = document.querySelector(`#${kind}-name`);
+  const categoryField = document.querySelector(`#${kind}-category`);
+  const creditsField = document.querySelector(`#${kind}-credit-input`);
+  const lookupStatus = document.querySelector(`#${kind}-lookup`);
+  let lastCode = '';
+  let autoName = '';
+  let autoCredits = '';
+  let autoCategory = '';
+  function lookUpCourse() {
+    const code = normalizeCourseCode(codeField.value);
+    if (code !== lastCode) {
+      if (autoName && nameField.value === autoName) nameField.value = '';
+      if (autoCredits && creditsField.value === autoCredits) creditsField.value = '';
+      if (autoCategory && categoryField.value === autoCategory) categoryField.value = '';
+      autoName = ''; autoCredits = ''; autoCategory = ''; lastCode = code;
+    }
+    lookupStatus.textContent = '';
+    if (!/^[A-Z&]{2,6} \d{4}[A-Z]?$/.test(code)) return;
+    if (!state.loaded) { lookupStatus.textContent = 'Course catalog is not available yet. You can enter the details manually.'; return; }
+    const sections = state.courses.filter(course => normalizeCourseCode(course.code) === code);
+    const names = [...new Set(sections.map(course => course.title).filter(Boolean))];
+    const fallbackName = degreeCourseNames[code];
+    const name = names.length === 1 ? names[0] : names.length === 0 ? fallbackName : null;
+    const fixedCredits = degreeFixedCredits[code];
+    const creditValues = [...new Set(sections.flatMap(course => [course.credits.min, course.credits.max]).filter(Number.isFinite))];
+    const credits = fixedCredits != null ? fixedCredits : creditValues.length === 1 ? creditValues[0] : null;
+    if (name && !nameField.value) { nameField.value = name; autoName = name; }
+    if (credits != null && !creditsField.value) { creditsField.value = String(credits); autoCredits = String(credits); }
+    const categoryMatches = program.value ? [...new Set(degreeRequirementGroups().filter(group => group.codes.includes(code)).map(group => group.category))] : [];
+    if (categoryMatches.length === 1 && !categoryField.value) { categoryField.value = categoryMatches[0]; autoCategory = categoryMatches[0]; }
+    if (!sections.length && !fallbackName) lookupStatus.textContent = 'Course not found in the current catalog. Enter its name and credits manually.';
+    else if (names.length > 1) lookupStatus.textContent = 'Multiple course names found. Please enter the correct name and check the credits.';
+    else if (credits == null) lookupStatus.textContent = 'Credits vary or are unavailable. Please enter the credits for your course.';
+    else lookupStatus.textContent = 'Course details filled in. You can edit them if needed.';
+    if (!program.value) lookupStatus.textContent += ' Select a program to see category suggestions.';
+    else if (categoryMatches.length > 1 && !categoryField.value) lookupStatus.textContent += ' This course may fit multiple categories; please choose one.';
+    else if (!categoryMatches.length && !categoryField.value) lookupStatus.textContent += ' Choose or enter a category.';
+  }
+  codeField.addEventListener('input', lookUpCourse);
+  codeField.addEventListener('change', lookUpCourse);
+  program.addEventListener('change', () => {
+    if (autoCategory && categoryField.value === autoCategory) categoryField.value = '';
+    autoCategory = '';
+    if (codeField.value.trim()) lookUpCourse();
+  });
   document.querySelector(`#add-${kind}`).addEventListener('click', () => {
     const codeInput = document.querySelector(`#${kind}-code`);
     const creditInput = document.querySelector(`#${kind}-credit-input`);
     const categoryInput = document.querySelector(`#${kind}-category`);
     const nameInput = document.querySelector(`#${kind}-name`);
-    const code = codeInput.value.toUpperCase().trim().replace(/\s+/g, ' ');
+    const code = normalizeCourseCode(codeInput.value);
     const credits = Number(creditInput.value);
     const message = document.querySelector(`#${kind}-message`);
     if (!/^[A-Z&]{2,6} \d{4}[A-Z]?$/.test(code) || !creditInput.value || !Number.isFinite(credits) || credits < 0 || credits > 20) { message.textContent = 'Enter a course code such as MSTU 4000 and credits between 0 and 20.'; return; }
     if (progressCourses[kind].some(item => item.code === code)) { message.textContent = `This course is already in your ${kind} list.`; return; }
     progressCourses[kind].push({code, credits, category: categoryInput.value.trim(), name: nameInput.value.trim()});
     message.textContent = `${code} added.`; saveProgress(kind);
-    codeInput.value = ''; categoryInput.value = ''; nameInput.value = ''; renderDashboard();
+    codeInput.value = ''; categoryInput.value = ''; nameInput.value = ''; creditInput.value = ''; lookupStatus.textContent = ''; lastCode = ''; autoName = ''; autoCredits = ''; autoCategory = ''; renderDashboard();
   });
 }
 const degreeProgramField = document.querySelector('#personal-program');
