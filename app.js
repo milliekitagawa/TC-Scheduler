@@ -697,7 +697,7 @@ program.addEventListener('change', () => {
 filters.addEventListener('input', resetCatalogPage);
 filters.addEventListener('submit', event => event.preventDefault());
 document.querySelector('#clear-filters').addEventListener('click', () => {
-  for (const field of filters.querySelectorAll('select, input[type=time]')) field.value = '';
+  for (const field of filters.querySelectorAll('select, input[type=time], input[type=search]')) field.value = '';
   resetCatalogPage();
 });
 
